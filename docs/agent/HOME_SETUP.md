@@ -38,6 +38,25 @@ Test-Path "$env:LOCALAPPDATA\Android\Sdk\platforms\android-32"
 
 > `local.properties` 不入库。家里只要设置了 `ANDROID_HOME` / `ANDROID_SDK_ROOT` 环境变量即可，也可以在 `android/local.properties` 写 `sdk.dir=...`。
 
+### 2.1 家里电脑实测记录（2027-01-01，D-027）
+
+家里电脑到手时**完全没有任何工具链**（无 git / JDK / Gradle / SDK，`D:\Development` 都不存在），实测可用的装法：
+
+| 组件 | 落地位置 | 来源 |
+| --- | --- | --- |
+| Git | `D:\Development\Git\cmd\git.exe` | MinGit 2.56.1（npmmirror 的 git-for-windows 二进制；GitHub releases 直连超时） |
+| JDK 11 | `D:\Development\Java\jdk-11` | 清华 Adoptium 镜像 Temurin 11.0.33.1 |
+| Gradle 7.2 | `D:\Development\gradle-7.2` | 腾讯镜像 `gradle-7.2-bin.zip` |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk` | dl.google.com 离线包：`platform-tools`、`platform-32_r01.zip`（解包后目录叫 `android-12`，要改成 `android-32`）、`build-tools_r32-windows.zip`（带 hash 前缀的 URL）、`build-tools_r30.0.3-windows.zip` |
+
+要点：
+- **必须同时装 `build-tools;30.0.3`**，否则 `assembleFullDebug` 会报 `Failed to install build-tools;30.0.3`。
+- SDK 目录要手写 `licenses/android-sdk-license`（含 `24333f8a63b6825ea9c5514f83c2829b004d1fee` 等哈希）与 `licenses/android-sdk-preview-license`。
+- 用户级环境变量：`JAVA_HOME=D:\Development\Java\jdk-11`、`ANDROID_HOME`/`ANDROID_SDK_ROOT` 指向 SDK；PATH 加 `D:\Development\Git\cmd`、`jdk-11\bin`、SDK `platform-tools`、`gradle-7.2\bin`。
+- 不装 Go 也能出包（依赖 `.so` 与模型已入库）。
+- **构建和 adb 安装不要放在受限沙箱里跑**：Gradle 会写 SDK 的 `package.xml`/`.knownPackages`，签名会写 `~/.android/debug.keystore`，被拦截就会失败。
+- 家里没装 Go 时**不要**改 Go 层；只改 Kotlin/资源即可。
+
 ## 3. 构建（PowerShell）
 
 ```powershell
@@ -122,3 +141,6 @@ git push origin main
 | `adb` 找不到设备 | 换数据线/换 USB 口；音箱侧确认已允许调试；`adb kill-server` 后重试 |
 | 装完系统桌面抢回前台 | 设置里开启「作为桌面」，或在系统设置里把默认桌面设为小智桌面助手 |
 | 音乐/摄像头功能异常 | 设置 → 权限与系统，逐项授予存储、辅助功能、设备管理员、修改系统设置 |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE: signatures do not match` | 换电脑后新生成的 debug keystore 与手机上旧包签名不一致。要么把原机器的 `~/.android/debug.keystore` 拷过来，要么 `adb uninstall com.zyyme.workdayalarmclock` 后重装（**会丢设置与小智激活**）。检查残留：`adb shell "pm list packages -u \| grep zyyme"` |
+| `Failed to install build-tools;30.0.3` | 再装一份 `build-tools/30.0.3`（AGP 会用到），见第 2.1 节 |
+| `git fetch` 报 `Connection was reset` | GitHub 直连偶发失败，重试 1~2 次即可；`git rev-parse HEAD` 与 `git rev-parse origin/main` 对比可确认是否同步 |

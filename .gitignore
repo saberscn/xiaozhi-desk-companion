@@ -1,5 +1,5 @@
 build
-workdayAlarmClock
+/workdayAlarmClock
 workdayAlarmClock.exe
 .DS_Store
 config.yaml

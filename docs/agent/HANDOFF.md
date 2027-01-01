@@ -1,5 +1,25 @@
 # HANDOFF
 
+## 本轮（2027-01-01 第十八轮）摘要 — 家里电脑环境补齐 + 手机真机验证控制中心（D-027）
+- 用户需求：在家里电脑续接任务，先理顺环境与前置条件，再安装到手机并验证控制中心。
+- 环境事实：家里的机器是全新环境——**没有 git / JDK / Gradle / Android SDK，`D:\Development` 不存在**；仓库已由 Nextcloud 同步到同一路径。
+- 已做（全部实测可用）：
+  - Git：MinGit 2.56.1 → `D:\Development\Git`（GitHub releases 直连超时，改走 npmmirror）。
+  - JDK 11（Temurin 11.0.33.1）→ `D:\Development\Java\jdk-11`；Gradle 7.2 → `D:\Development\gradle-7.2`。
+  - Android SDK → `%LOCALAPPDATA%\Android\Sdk`：platform-tools（adb 37.0.3）、`platforms/android-32`、`build-tools/32.0.0` **与 `30.0.3`**（缺 30.0.3 会构建失败）、手写 licenses。
+  - 用户级环境变量 `JAVA_HOME`/`ANDROID_HOME`/`ANDROID_SDK_ROOT` 与 PATH；构建与 adb 命令须在沙箱外跑。
+  - 仓库校验：本地 HEAD 与 `origin/main` 均为 `41a031a`，工作区干净（fetch 需重试 1~2 次，GitHub 直连偶发 reset）。
+  - 构建 `assembleFullDebug` 成功（产物 49.4MB），按 D-020 自动安装到 MEIZU 21（Android 16）。
+  - 签名冲突：本机新 debug keystore 与旧包不一致 → `INSTALL_FAILED_UPDATE_INCOMPATIBLE`；旧包已被系统转为“已卸载保留记录”，`adb uninstall` 清残留后全新安装成功（**旧设置与配置已丢失，小智需重新激活**）。
+- 真机验证结果：启动直达全屏时钟、MENU/上滑/点击底部提示打开控制中心、媒体卡片、4 个快捷开关（常亮与暗/亮切换均持久化）、四个快捷入口跳转、设备控制台（状态/后台服务/诊断日志/开发者选项）、设置中心分组、表盘与日历（含新建闹钟每天/仅一次）、暗色默认且可切亮色，全部通过。
+- 顺手修复（已重新构建并覆盖安装验证）：
+  1. 时钟页底部提示与日期重叠 → `clock_face_container` 底部约束到提示之上。
+  2. 提示文字亮色主题下不可见 → 颜色随主题。
+  3. 控制中心媒体卡片把“有新版本v63.4”当歌名 → 未播放时显示“未在播放”。
+  4. 新建闹钟对话框标题 `1221` → `12:21`。
+- 遗留：语音指令（打开设置/控制中心/日历、切表盘、退出、播放新闻电台）未验证，需先重新激活小智；X08E 与 TV 遥控器走查未做。
+- **重要发现（D-028）**：根 `.gitignore` 的 `workdayAlarmClock` 规则把 `android/app/src/main/java/com/zyyme/workdayalarmclock/` 整包忽略了（Windows 忽略大小写），**107 个 .kt + 1 个 .java 从未入库**，D-026 的“单仓库化”其实不完整；本轮已改为根锚定 `/workdayAlarmClock` 并把该包与测试源码补进仓库。下次在别的机器 clone 前请先确认这一点已推送。
+
 ## 本轮（2027-01-01 第十七轮）摘要 — 双机协作同步（D-026）
 - 用户需求：从办公室电脑回到家继续任务；家里也要能自动安装调试 APK，并调试新到的 X08E 音箱。
 - 诊断现状：外层仓库 origin 是上游 `saberscn/xiaozhi-desk-companion`，`android/` 是嵌套独立仓库（origin 为 zanjie1999 上游），README 仍是上游原文；sherpa/onnx `.so`、唤醒模型 assets、`libWorkdayAlarmClock.so` 均未入库，家里 clone 后无法直接出包。

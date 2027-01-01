@@ -218,3 +218,37 @@
   - **新增 `docs/agent/HOME_SETUP.md`**：环境自检、PowerShell 构建命令、真机自动安装规则（D-020）、手机与 X08E 的 adb 连接步骤、提交推送规范、常见问题。
 - 影响文件：`README.md`、`android/.gitignore`、`docs/agent/HOME_SETUP.md`、`docs/agent/{PROJECT_STATE,TODO,HANDOFF}.md`。
 - 说明：本机无 `gh` CLI，D-020 自动安装依赖 Android SDK 的 `adb`；家里需安装同版本工具链（JDK 11 / Gradle 7.2 / SDK 32）。
+
+## D-027 家里电脑工具链落地 + 手机真机验证控制中心（含 4 处 UI 修复）
+- 日期：2027-01-01
+- 背景：家里电脑为全新环境（无 git / JDK / Gradle / Android SDK，`D:\Development` 不存在），仓库已由 Nextcloud 同步到同一路径，需先补环境才能构建与安装。
+- 环境落地（本机实测可用）：
+  - Git：MinGit `2.56.1` 解压到 `D:\Development\Git`（npmmirror 下载；GitHub releases 直连超时），设 `core.longpaths=true`、`core.quotepath=false`，用户级 PATH 追加 `D:\Development\Git\cmd`。
+  - JDK 11：Temurin `11.0.33.1` 解压为 `D:\Development\Java\jdk-11`（清华 Adoptium 镜像）。
+  - Gradle 7.2：腾讯镜像 zip 解压为 `D:\Development\gradle-7.2`。
+  - Android SDK：`%LOCALAPPDATA%\Android\Sdk`，手动解包离线包 `platform-tools`（adb 37.0.3）、`platforms/android-32`（zip 内目录名是 `android-12`，需改名）、`build-tools/32.0.0`；**额外需要 `build-tools/30.0.3`**（缺失时 `assembleFullDebug` 报 `Failed to install build-tools;30.0.3`）；手写 `licenses/android-sdk-license`、`android-sdk-preview-license` 许可文件。
+  - 用户级环境变量：`JAVA_HOME`、`ANDROID_HOME`、`ANDROID_SDK_ROOT`；PATH 追加 `jdk-11\bin`、SDK 的 `platform-tools`、`gradle-7.2\bin`。
+  - 构建/安装命令须在**沙箱外**执行：Gradle 会写 SDK 的 `package.xml`/`.knownPackages` 与 `~/.android/debug.keystore`，受限环境里会被拦住。
+- 签名冲突处理：换电脑后新建的 debug keystore 与手机上旧包签名不一致，`adb install -r` 报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`；本次旧包被系统转成“已卸载但保留记录”（数据目录已不存在），执行 `adb uninstall com.zyyme.workdayalarmclock` 清残留后全新安装成功。**教训：多机协作要保持覆盖安装，需共用同一 debug keystore 或固定签名，否则会丢数据。**
+- 真机验证（MEIZU 21 / Android 16 / 2340×1080 横屏）通过项：
+  - 启动直达全屏时钟（`LauncherActivity → ClockActivity`）；`MainActivity` 不再是 LAUNCHER。
+  - 控制中心：MENU 键开合、时钟页上滑手势打开、底部提示可点；媒体卡片（歌名/上一首/播放暂停/下一首/进度时间）；4 个快捷开关（小智对话显示“未开启”；屏幕常亮→“已常亮”且持久化；夜间主题暗/亮可逆且持久化；计时器打开倒计时浮层）；快捷入口（表盘与日历、音乐与播放列表、设置中心、设备控制台）跳转正常。
+  - 设备控制台：设备 / 网络 IP 与后台地址 / 电量 / 小智状态 / 时钟状态（表盘·暗色·常亮）/ 媒体 / 版本；后台服务（重启、立即停止、检查更新）；诊断日志展开有内容；开发者选项可折叠。
+  - 设置中心：分组与入口显示正常（含“设备控制台”“立即停止后台服务”“检查更新”“打开安卓设置”），暗色主题。
+  - 表盘与日历：月历今日高亮（1 日周五）、下一闹钟/倒计时状态、闹钟列表空态、新建闹钟（时间选择器 + 每天/仅一次）、打开计时器、切换表盘、打开全屏时钟。
+  - 暗色为默认；切亮色后可切回（`white=false` 已持久化）。
+- 本轮修复的真机 UI 问题：
+  1. 时钟页底部提示“上滑打开控制中心”与日期行重叠 → `activity_clock.xml` 把 `clock_face_container` 底部约束改为 `layout_constraintBottom_toTopOf="@+id/clock_cc_handle"`。
+  2. 提示文字固定 `#66FFFFFF`，亮色主题下不可见 → `applyClockThemeColors()` 按主题写 `#66FFFFFF`/`#66000000`。
+  3. 控制中心媒体卡片把 `lastEcho`（如“有新版本v63.4”）当歌名 → 仅 `getPlaybackDuration() > 0` 时显示歌名，否则“未在播放”。
+  4. 日历“新建闹钟”对话框标题显示 `1221` → 改为 `新建闹钟 12:21`。
+- 未验证：语音指令（`self.ui.page` / `self.setting` / `self.app.stop`、播放新闻/电台）——重装后小智未激活，需用户重新激活再测。
+- 影响文件：`android/app/src/main/java/com/zyyme/workdayalarmclock/{ClockActivity,CalendarActivity}.kt`、`android/app/src/main/res/layout/activity_clock.xml`，以及 `docs/agent/` 四份交接文件 + `HOME_SETUP.md`。
+
+## D-028 修复根 `.gitignore` 误伤：Android 主源码包此前从未入库
+- 日期：2027-01-01
+- 问题：根目录 `.gitignore` 第 2 行 `workdayAlarmClock`（本意是忽略 Go 编译产物）在 Windows（`core.ignorecase=true`）下也匹配了包目录 `android/app/src/main/java/com/zyyme/workdayalarmclock/`，导致该包下 **107 个 `.kt` + 1 个 `.java`** 全部既不跟踪也不入库；`android/app/src/androidTest/`、`android/app/src/test/` 同样未入库。
+- 影响：**D-026 的“单仓库化”实际不完整**——纯 `git clone` 出来的仓库缺少整个 App 核心源码（ClockActivity/MeService/设置页/小智模块等），换一台没同步过本目录的电脑 clone 后必然编译失败。此前两轮能正常构建，是因为代码是通过 Nextcloud 同步过来的，不是 git。
+- 决策：把该规则改为根锚定 `/workdayAlarmClock`（只忽略仓库根目录的 Go 可执行文件），保留 `workdayAlarmClock.exe`；随后把 `com/zyyme/**` 与测试源码补入版本库。
+- 提醒：以后新增忽略规则注意大小写与路径锚定；`.gitignore` 里与源码目录同名的条目会静默吞掉整个包。
+- 影响文件：`.gitignore`。

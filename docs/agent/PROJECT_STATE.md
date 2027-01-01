@@ -64,10 +64,12 @@
 
 ## 5. 构建方式（已验证）
 工具链（本机 PATH 未默认包含，需显式指定）：
-- Go：`D:\Development\go\bin\go`（go1.27.5 windows/amd64）
+- Git：`D:\Development\Git\cmd\git.exe`（MinGit 2.56.1，家里电脑 2027-01-01 补装，用户级 PATH 已加）
+- Go：`D:\Development\go\bin\go`（go1.27.5 windows/amd64；**家里电脑未装 Go**，仓库内置 `.so` 可直接出包）
 - JDK：`D:\Development\Java\jdk-11`（Gradle 7.2 / AGP 7.1.2 使用）
-- Android SDK：`%LOCALAPPDATA%\Android\Sdk`（已补装 `platforms;android-32`、`build-tools;32.0.0`）
+- Android SDK：`%LOCALAPPDATA%\Android\Sdk`（已补装 `platforms;android-32`、`build-tools;32.0.0`，**AGP 还要求 `build-tools;30.0.3`**）
 - Gradle：`D:\Development\gradle-7.2\bin\gradle`（因项目 wrapper 指向 services.gradle.org 下载慢，本地用腾讯镜像下载的同版本 7.2；未改动 wrapper 配置）
+- 注意：Gradle 构建与 adb 安装需在沙箱/受限环境之外执行（会写 SDK `package.xml` 与 `~/.android/debug.keystore`）；多机协作若要保持 `install -r` 覆盖安装，需共用同一 debug keystore（D-027）
 
 构建命令（Git Bash，仓库根目录）：
 ```bash
@@ -125,7 +127,9 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" ANDROID_SDK_ROOT="$ANDROID_HOME"
 - 表盘（2027-01-01）：新增翻页、钟表（指针）、Material 绿荫三种表盘，与经典、灵动数字共 5 种可切换（D-024）；均支持歌词/小智字幕。
 - 阶段 4（生活助手扩展入口）：未开始（已完成方案设计，待用户确认；控制中心已留“生活助手”占位入口）。
 - 阶段 5（跨设备适配、权限降级、README、测试清单）：部分完成（控制中心/控制台/日历支持 D-pad 焦点与菜单键，X08E 实机待验证）。
-- **UI/交互重构（2027-01-01，D-025）**：五阶段落地——LauncherActivity 直达全屏时钟；MainActivity 改暗色“设备控制台”（折叠诊断日志/开发者选项）；ClockActivity 底部提示 + 底部控制中心（媒体卡片/快捷开关/快捷入口/表盘设置）；DeskActivity 底部控制中心（长按/MENU）；设置 6 类重组（高级功能收进“设备与连接”）；新增 CalendarActivity“表盘与日历”（月历/闹钟/倒计时/新建闹钟）；默认暗色主题；MCP 新增 `self.ui.page` / `self.setting` / `self.app.stop` 并补强播放器新闻/电台说明。构建成功，未连接真机安装验证。
+- **UI/交互重构（2027-01-01，D-025）**：五阶段落地——LauncherActivity 直达全屏时钟；MainActivity 改暗色“设备控制台”（折叠诊断日志/开发者选项）；ClockActivity 底部提示 + 底部控制中心（媒体卡片/快捷开关/快捷入口/表盘设置）；DeskActivity 底部控制中心（长按/MENU）；设置 6 类重组（高级功能收进“设备与连接”）；新增 CalendarActivity“表盘与日历”（月历/闹钟/倒计时/新建闹钟）；默认暗色主题；MCP 新增 `self.ui.page` / `self.setting` / `self.app.stop` 并补强播放器新闻/电台说明。
+  - **手机真机验证（2027-01-01，MEIZU 21 / Android 16，D-027）**：启动直达时钟、MENU/上滑/点击提示开控制中心、媒体卡片、4 个快捷开关与持久化、快捷入口跳转、设备控制台（状态/后台服务/诊断日志/开发者选项）、设置分组、表盘与日历、暗/亮主题切换均通过；同时修复底部提示与日期重叠、提示色不随主题、媒体卡片误显示更新提示、新建闹钟标题缺冒号。
+  - **未验证**：小智语音指令（重装后未激活）、X08E 与 TV 遥控器走查。
 - **长期用户原则（D-025）**：① 默认暗色系、暗色为主，避免 X08E 长时间亮屏老化发黄；② 语音优先，App 内设置/页面与系统级操控尽量通过小智对话 + MCP 完成，减少触摸依赖。
 
 ## 7. 备注 / 待确认
