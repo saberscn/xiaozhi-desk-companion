@@ -69,6 +69,58 @@
         white-space: pre-line;
         word-wrap: break-word;
       }
+      /* 音乐来源切换与添加歌单 */
+      .source-switch {        overflow: hidden;
+        margin-bottom: 10px;
+      }
+      .source-switch button {
+        float: left;
+        width: 33.33%;
+        padding: 8px 0;
+        font-size: 14px;
+        color: #4b5563;
+        background: #f6f7fa;
+        border: 1px solid #e5e7eb;
+        cursor: pointer;
+      }
+      .source-switch button.on {
+        color: #fff;
+        background: #16a085;
+        border-color: #16a085;
+      }
+      .add-playlist {
+        overflow: hidden;
+        margin-bottom: 6px;
+      }
+      .add-playlist input {
+        float: left;
+        width: 68%;
+        height: 34px;
+        padding: 0 8px;
+        font-size: 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        -webkit-border-radius: 8px;
+        box-sizing: border-box;
+      }
+      .add-playlist button {
+        float: right;
+        width: 28%;
+        height: 34px;
+        font-size: 14px;
+        color: #fff;
+        background: #16a085;
+        border: 0;
+        border-radius: 8px;
+        -webkit-border-radius: 8px;
+        cursor: pointer;
+      }
+      #addHint {
+        margin-bottom: 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #9ca3af;
+      }
       /* 账号栏 */
       .account {
         overflow: hidden;
@@ -209,6 +261,19 @@
       #playAll {
         padding: 8px 16px;
         font-size: 15px;
+      }
+      .role-actions {
+        margin: 8px 0 4px;
+      }
+      .role-actions button {
+        margin: 0 6px 6px 0;
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+      #roleHint {
+        margin: 0 0 10px;
+        font-size: 12px;
+        color: #9ca3af;
       }
       .back-button {
         display: none;
@@ -358,6 +423,18 @@
             <h2>我的歌单</h2>
             <a href="/">返回</a>
           </div>
+          <div class="source-switch" id="sourceSwitch">
+            <button type="button" data-api="netease">网易云</button>
+            <button type="button" data-api="qq">QQ音乐</button>
+            <button type="button" data-api="kugou">酷狗</button>
+          </div>
+          <div class="add-playlist">
+            <input id="addId" type="text" placeholder="歌单 ID 或分享链接" />
+            <button type="button" id="addBtn">添加</button>
+          </div>
+          <div class="muted" id="addHint">
+            不用登录也能添加别人的公开歌单；也能填 ./ 或 / 开头的目录路径
+          </div>
           <div id="message" role="status">正在读取播放状态……</div>
           <div class="account">
             <div id="accountLabel">未登录</div>
@@ -392,6 +469,14 @@
                 <p id="detailId"></p>
                 <p id="detailCount"></p>
                 <button type="button" id="playAll">播放全部</button>
+                <div class="role-actions">
+                  <button type="button" id="setDef">设为默认歌单</button>
+                  <button type="button" id="setNe">设为闹钟歌单</button>
+                  <button type="button" class="red" id="removeCustom" hidden>移出列表</button>
+                </div>
+                <p class="muted" id="roleHint">
+                  默认歌单：按上一首回退时播放；闹钟歌单：闹钟响铃时播放
+                </p>
               </div>
             </div>
             <div class="track-list" id="trackList"></div>
@@ -613,6 +698,8 @@
       };
       var defPlayListId = "";
       var nePlayListId = "";
+      // 当前音乐来源下自己手动添加的歌单 id
+      var customIds = [];
       var playingListId = "";
       var statusRefreshing = false;
       var loggedIn = false;
@@ -981,6 +1068,8 @@
             p.daily && p.trackCount == null
               ? "33 首歌曲"
               : (p.trackCount || 0) + " 首歌曲";
+          if (String(p.id) === String(defPlayListId)) count.textContent += " · 默认";
+          if (String(p.id) === String(nePlayListId)) count.textContent += " · 闹钟";
           meta.appendChild(name);
           meta.appendChild(count);
           b.appendChild(imageNode);
@@ -1171,8 +1260,7 @@
         setHidden($("detailEmpty"), false);
         msg("歌单加载失败：" + e.message, true);
       }
-      function select(p, showDetail) {
-        var detailTracks;
+      function select(p, showDetail) {        var detailTracks;
         var ids;
         var i;
         if (typeof showDetail === "undefined") showDetail = true;
@@ -1184,6 +1272,7 @@
         setHidden($("detailContent"), true);
         $("detailId").textContent =
           p.id === DAILY_ID ? "" : "歌单 ID: " + p.id;
+        updateRoleButtons(p);
         msg("正在加载歌单……");
         fetchPlaylistData(
           p.id,
@@ -1272,6 +1361,7 @@
         pushId(state.currentId);
         pushId(defPlayListId);
         pushId(nePlayListId);
+        for (i = 0; i < customIds.length; i++) pushId(customIds[i]);
         var history = getHistory();
         for (i = 0; i < history.length; i++) pushId(history[i]);
 
@@ -1349,11 +1439,139 @@
             state.api = SOURCES[cfg.musicApi] ? cfg.musicApi : "netease";
             defPlayListId = cfg.defPlayListId || "";
             nePlayListId = cfg.nePlayListId || "";
+            customIds = (cfg.playLists && cfg.playLists[state.api]) || [];
+            markSourceButtons();
             refresh();
           },
           loadError
         );
       }
+      // 当前选中的歌单是不是默认/闹钟歌单，以及它是不是自己加进来的
+      function updateRoleButtons(p) {
+        var id = p ? String(p.id) : "";
+        var isDef = !!id && id === String(defPlayListId);
+        var isNe = !!id && id === String(nePlayListId);
+        $("setDef").textContent = isDef ? "已是默认歌单" : "设为默认歌单";
+        $("setNe").textContent = isNe ? "已是闹钟歌单" : "设为闹钟歌单";
+        $("setDef").disabled = isDef;
+        $("setNe").disabled = isNe;
+        var custom = false;
+        var i;
+        for (i = 0; i < customIds.length; i++) {
+          if (String(customIds[i]) === id) custom = true;
+        }
+        setHidden($("removeCustom"), !custom || id === DAILY_ID);
+      }
+      function setRole(role) {
+        var p = state.selected;
+        if (!p || p.id === DAILY_ID) return;
+        postForm(
+          "/setPlaylistRole",
+          "role=" + role + "&id=" + encodeURIComponent(p.id),
+          function () {
+            if (role === "def") {
+              defPlayListId = String(p.id);
+            } else {
+              nePlayListId = String(p.id);
+            }
+            updateRoleButtons(p);
+            renderLists();
+            msg(
+              (role === "def" ? "已设为默认歌单：" : "已设为闹钟歌单：") +
+                (p.name || p.id)
+            );
+          },
+          function (e) {
+            msg("设置失败：" + e.message, true);
+          }
+        );
+      }
+      // 支持直接填 id、分享链接（取 id= 参数）或本地目录路径
+      function parsePlaylistId(v) {
+        var m;
+        v = (v || "").replace(/^\s+|\s+$/g, "");
+        if (!v) return "";
+        if (v.charAt(0) === "." || v.charAt(0) === "/") return v;
+        m = v.match(/[?&]id=([0-9A-Za-z_-]+)/);
+        if (m) return m[1];
+        m = v.match(/([0-9A-Za-z_-]+)\/?$/);
+        return m ? m[1] : v;
+      }
+      function addPlaylist() {
+        var id = parsePlaylistId($("addId").value);
+        if (!id) {
+          msg("请输入歌单 ID 或分享链接", true);
+          return;
+        }
+        postForm(
+          "/addPlaylist",
+          "id=" + encodeURIComponent(id),
+          function () {
+            $("addId").value = "";
+            msg("已添加歌单 " + id);
+            load();
+          },
+          function (e) {
+            msg("添加失败：" + e.message, true);
+          }
+        );
+      }
+      function removePlaylist() {
+        var p = state.selected;
+        if (!p) return;
+        postForm(
+          "/delPlaylist",
+          "id=" + encodeURIComponent(p.id),
+          function () {
+            msg("已移出列表：" + (p.name || p.id));
+            load();
+          },
+          function (e) {
+            msg("移除失败：" + e.message, true);
+          }
+        );
+      }
+      function markSourceButtons() {
+        var btns = $("sourceSwitch").getElementsByTagName("button");
+        var i;
+        for (i = 0; i < btns.length; i++) {
+          btns[i].className =
+            btns[i].getAttribute("data-api") === state.api ? "on" : "";
+          btns[i].onclick = (function (api) {
+            return function () {
+              switchSource(api);
+            };
+          })(btns[i].getAttribute("data-api"));
+        }
+      }
+      function switchSource(api) {
+        if (!api || api === state.api) return;
+        msg("正在切换到 " + (SOURCES[api] ? SOURCES[api].label : api) + "……");
+        json(
+          "/setMusicApi?api=" + encodeURIComponent(api),
+          function () {
+            state.api = api;
+            markSourceButtons();
+            // 换来源后登录态和歌单都变了，整体重来一次
+            load();
+          },
+          function (e) {
+            msg("切换失败：" + e.message, true);
+          }
+        );
+      }
+      $("addBtn").onclick = addPlaylist;
+      $("setDef").onclick = function () {
+        setRole("def");
+      };
+      $("setNe").onclick = function () {
+        setRole("ne");
+      };
+      $("removeCustom").onclick = removePlaylist;
+      $("addId").onkeydown = function (e) {
+        e = e || window.event;
+        if (e.keyCode === 13) addPlaylist();
+      };
       $("cookieInput").type = "text";
       $("loginButton").onclick = function () {
         editor(true);

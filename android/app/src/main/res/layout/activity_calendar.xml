@@ -267,21 +267,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/btn_switch_face"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_action_dark"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
-                android:text="切换表盘"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
-
-            <TextView
                 android:id="@+id/btn_open_clock"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"

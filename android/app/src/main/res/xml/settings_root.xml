@@ -131,11 +131,6 @@
 
     <PreferenceCategory android:title="关于、更新与诊断">
         <Preference
-            android:key="tutorial_entry"
-            android:persistent="false"
-            android:summary="更多设置请访问Web后台"
-            android:title="查看使用教程" />
-        <Preference
             android:key="check_update_entry"
             android:persistent="false"
             android:summary="检查新版本并更新"

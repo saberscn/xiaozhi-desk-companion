@@ -272,3 +272,24 @@
   - 打开设备控制台时系统弹出“所有文件访问”授权页（应用请求 MANAGE_EXTERNAL_STORAGE，用于本地音乐），属既有行为。
 - 未完成：小智未激活（需设备端拿 6 位激活码到 xiaozhi.me 绑定），语音相关项待激活后验证。
 - 影响文件：`workdayAlarmClock.go`、`update/update.go`、`android/app/src/main/java/com/zyyme/workdayalarmclock/MeUpdater.kt`、`android/app/libs/*/libWorkdayAlarmClock.so`。
+
+## D-030 去上游印记 + 默认歌单换成自己的 + Web 后台重组
+- 日期：2027-01-01
+- 用户需求：① 彻底去掉上游推广与写死信息（郑羊羊、“工作咩”、指向上游的教程链接等），但保留 LICENSE 与一行来源说明；② 默认歌单与闹钟歌单换成自己的网易云歌单；③ 确认「表盘与日历」里的“切换表盘”是否多余；④ Web 后台重组：删掉无意义的播放 url/歌单/歌曲/定时停止，把音乐来源与歌单设置从闹钟页搬到「我的歌单」，并支持只填歌单 ID 添加别人的公开歌单。
+- 决策与实现：
+  1. 去印记：删 `alarm.html` 的“使用教程”外链、`settings_root.xml` 的 `tutorial_entry`（含 `SettingsFragment` 的处理）；`index.html` 删 4 个表单与相关 JS（含写死的上游歌单 `21777546`/歌曲 `2604307454`）；`strings.xml` 的 `uninstall_tip` 改为中性文案；`player.go` 的“咩咩”日志文案改为中性；根 `README.md` 与 `android/README.md` 重写为自有说明，仅保留一行“基于 workdayAlarmClock 二次开发”的来源声明与 `LICENSE` 文件。
+  2. 默认歌单：`conf/conf.go` 默认值改为 `NePlayListId=2919023249`（大自然纯音，100 首）、`DefPlayListId=12528734646`（班得瑞精选，80 首）；新增 `NormalizePlayLists()` 做一次性迁移（检测到旧值 `2236121100`/`21777546` 或空值就替换并写回），解决“老 cfg.json 不跟随新默认值”的问题。
+  3. 日历页“切换表盘”：结论是**重复入口 + 不同步 bug**（与控制中心写同一个 `ClockFaceStyle`，但 `ClockActivity` 只在 `onCreate` 读取）。按用户选择删掉日历页入口，并在 `ClockActivity.onResume` 里对比 `ClockFaceStyle.read()`，不一致就重装表盘，防止其它路径改动后不同步。
+  4. Web 重组：
+     - `index.html` 只保留播放控制、当前播放、导航；四个表单（播放url/播放歌单/播放歌曲/定时停止）全部删除。
+     - `alarm.html` 移出「音乐来源」「闹钟歌单id」「默认歌单id」，改为一句链接指到「我的歌单」；`/updateCfg` 只更新非空字段，删字段不影响已存配置。
+     - `playlist.html` 新增：顶部音乐来源三选（走 `/setMusicApi`，切换后整体重载）、按 ID/分享链接/本地目录添加歌单（`parsePlaylistId` 支持 `id=` 参数与纯数字）、详情页「设为默认歌单」「设为闹钟歌单」「移出列表」，列表项显示 `· 默认` / `· 闹钟` 标记。
+     - 新增后端接口：`POST /addPlaylist`、`POST /delPlaylist`、`POST /setPlaylistRole(role=def|ne)`；`conf` 增加 `PlayLists map[string][]string`（按平台存自定义歌单）与 `ListPlayLists/AddPlayList/RemovePlayList`。
+- 验证（HUAWEI MatePad 11 / Android 12）：
+  - 配置迁移生效：`/cfg.json` 返回 `nePlayListId=2919023249`、`defPlayListId=12528734646`。
+  - 各页面抓取校验：首页无「播放url/定时停止」；闹钟页无「使用教程」、无音乐来源下拉；我的歌单页含来源切换、添加框与角色按钮。
+  - 接口冒烟：`/addPlaylist` → `{"added":true}` 且 cfg 的 `playLists.netease` 出现该 id；`/setPlaylistRole(role=def)` 正常；`/delPlaylist` → `{"removed":true}` 且列表清空。
+  - 歌单名解析：`12528734646` → “班得瑞精选…”(80 首)、`2919023249` → “大自然纯音…”(100 首)，页面显示正常；日历页已无“切换表盘”，控制中心与表盘切换正常。
+- 踩坑：鸿蒙平板**锁屏时 `adb install` / `pm install` 会一直卡住**，需先解锁亮屏；`adb install` 流式安装在该机不稳定，改用 `adb push` + `adb shell pm install -r`（44MB/s，稳定）。
+- 未做/保留：`github.com/zanjie1999/httpme` 仍是 Go 依赖（HTTP 客户端库），属于代码依赖不是 UI 印记；`docs/agent/` 内部交接文档保留历史上游描述以便追溯；Release 签名与“发 Release 让更新可用”仍在 TODO。
+- 影响文件：`conf/conf.go`、`router/router.go`、`router/static/{index,alarm,playlist}.html`、`player/player.go`、`README.md`、`android/README.md`、`android/app/src/main/res/{values/strings.xml,xml/settings_root.xml,layout/activity_calendar.xml}`、`android/app/src/main/java/com/zyyme/workdayalarmclock/{CalendarActivity,ClockActivity,settings/SettingsFragment}.kt`、三份 `libWorkdayAlarmClock.so`。

@@ -12,7 +12,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.zyyme.workdayalarmclock.clockface.ClockFaceStyle
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -39,7 +38,6 @@ class CalendarActivity : AppCompatActivity() {
     private lateinit var tvCountdown: TextView
     private lateinit var tvAlarmList: TextView
     private lateinit var calendarWeeks: LinearLayout
-    private lateinit var btnSwitchFace: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         me = this
@@ -54,7 +52,6 @@ class CalendarActivity : AppCompatActivity() {
         tvCountdown = findViewById(R.id.tv_countdown)
         tvAlarmList = findViewById(R.id.tv_alarm_list)
         calendarWeeks = findViewById(R.id.calendar_weeks)
-        btnSwitchFace = findViewById(R.id.btn_switch_face)
 
         findViewById<View>(R.id.btn_calendar_back).setOnClickListener { finish() }
         findViewById<View>(R.id.btn_prev_month).setOnClickListener {
@@ -89,21 +86,12 @@ class CalendarActivity : AppCompatActivity() {
                 }
             )
         }
-        btnSwitchFace.setOnClickListener {
-            val styles = ClockFaceStyle.values()
-            val next = styles[(ClockFaceStyle.read(this).ordinal + 1) % styles.size]
-            ClockFaceStyle.save(this, next)
-            updateFaceButton()
-            Toast.makeText(this, "时钟样式：${next.label}", Toast.LENGTH_SHORT).show()
-        }
-        updateFaceButton()
         loadAlarms()
     }
 
     override fun onResume() {
         super.onResume()
         CountdownStore.ensureLoaded(this)
-        updateFaceButton()
         renderCalendar()
         updateCountdown()
         updateNextAlarm()
@@ -112,10 +100,6 @@ class CalendarActivity : AppCompatActivity() {
     override fun onDestroy() {
         if (me === this) me = null
         super.onDestroy()
-    }
-
-    private fun updateFaceButton() {
-        btnSwitchFace.text = "切换表盘（当前：${ClockFaceStyle.read(this).label}）"
     }
 
     private fun updateCountdown() {

@@ -90,7 +90,6 @@
 
         <form class="card" action="/updateCfg" id="cfgForm">
             <h2 class="group-title">设置</h2>
-            <p class="ui-hint"><a href="https://code.zyyme.com/zanjie1999/workdayAlarmClockGo/blob/main/README.md#%E5%8A%9F%E8%83%BD%E4%BB%8B%E7%BB%8D">使用教程</a></p>
 
             <div class="ui-row">
                 <label class="ui-label" for="volDefault">默认音量</label>
@@ -116,32 +115,11 @@
             <div class="ui-sep"></div>
 
             <div class="ui-row">
-                <label class="ui-label" for="musicApi">音乐来源</label>
+                <label class="ui-label">音乐与歌单</label>
                 <div class="ui-ctl">
-                    <select name="musicApi" id="musicApi">
-                        <option value="netease">网易云音乐</option>
-                        <option value="qq">QQ音乐</option>
-                        <option value="kugou">酷狗音乐</option>
-                    </select>
+                    <a href="/playlist.html">去「我的歌单」里选音乐来源、登录并设置闹钟/默认歌单 →</a>
                 </div>
             </div>
-            <p class="ui-hint">（切换后需要到我的歌单重新用Cookie登录）</p>
-            <div class="ui-row">
-                <label class="ui-label" for="nePlayListId">闹钟歌单id</label>
-                <div class="ui-ctl">
-                    <input type="text" name="nePlayListId" id="nePlayListId" placeholder="分享链接的id=">
-                </div>
-            </div>
-            <div class="ui-row">
-                <label class="ui-label" for="defPlayListId">默认歌单id</label>
-                <div class="ui-ctl">
-                    <input type="text" name="defPlayListId" id="defPlayListId" placeholder="分享链接的id=">
-                </div>
-            </div>
-            <p class="ui-hint">
-                （在没有上一首时按上一首时播放该歌单，id可以在 <a href="/playlist.html">我的歌单</a> 中查看）<br>
-                （歌单也能填 ./ 或 / 开头的路径，会扫描该目录下的文件当歌单）
-            </p>
 
             <div class="ui-sep"></div>
 
@@ -614,8 +592,6 @@
                     var d = JSON.parse(xhr.responseText);
                     document.getElementById('volDefault').value = d.volDefault;
                     document.getElementById('volAlarm').value = d.volAlarm;
-                    document.getElementById('nePlayListId').value = d.nePlayListId;
-                    document.getElementById('defPlayListId').value = d.defPlayListId;
                     document.getElementById('tz').value = d.tz;
                     document.getElementById('weatherCityCode').value = d.weatherCityCode;
                     document.getElementById('weatherUpdate').value = d.weatherUpdate;
@@ -623,7 +599,6 @@
                     document.getElementById('alarmTime').value = d.alarmTime
                     document.getElementById('muteWhenStop').checked = d.muteWhenStop
                     document.getElementById('musicQuality').value = d.musicQuality
-                    document.getElementById('musicApi').value = d.musicApi || 'netease'
                     document.getElementById('savePath').value = d.savePath
                     document.getElementById('cacheLimit').value = d.cacheLimit || 1024
                     document.getElementById('broadcastMode').checked = d.broadcastMode

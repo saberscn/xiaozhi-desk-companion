@@ -623,6 +623,15 @@ class ClockActivity : AppCompatActivity() {
         restoreFullscreenAfterTransition()
         AmbientBrightnessController.applyLatestTo(window)
         XiaozhiCaption.addListener(xiaozhiCaptionListener)
+        // 表盘样式可能被 Web 后台/语音改过，回来时对齐一次，避免界面还是旧表盘
+        val savedStyle = ClockFaceStyle.read(this)
+        if (savedStyle != clockFaceStyle) {
+            installClockFace(savedStyle)
+            applyClockGeometry()
+            applyClockThemeColors()
+            updateDrawerValues()
+            applyDrawerLayout()
+        }
         // 歌词开关、这首歌有没有歌词都可能在这期间变过，重算一次
         refreshClockFace()
         // 播放器遮罩还开着（比如切后台再回来）就把列表请求重新激活

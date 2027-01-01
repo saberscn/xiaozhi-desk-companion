@@ -36,15 +36,6 @@ class SettingsFragment : SettingsBaseFragment() {
         setupDataStore()
         setPreferencesFromResource(R.xml.settings_root, rootKey)
 
-        findPreference<Preference>("tutorial_entry")?.setOnPreferenceClickListener {
-            startActivity(Intent(requireContext(), WebActivity::class.java).apply {
-                putExtra(
-                    WebActivity.EXTRA_URL,
-                    "https://code.zyyme.com/zanjie1999/workdayAlarmClockAndroid/blob/master/README.md#%E5%8A%9F%E8%83%BD%E4%BB%8B%E7%BB%8D"
-                )
-            })
-            true
-        }
         homeLauncherPref = findPreference("home_launcher_entry")!!
         homeLauncherPref.isPersistent = false
         homeLauncherPref.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->

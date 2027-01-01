@@ -293,6 +293,62 @@ func Init(urlPrefix string) *gin.Engine {
 	root.POST("/setCookie", setCookie)
 	root.GET("/setCookie", setCookie)
 
+	// 我的歌单里手动添加/移除公开歌单（按当前音乐来源存，不需要登录）
+	playListID := func(c *gin.Context) string {
+		id := strings.TrimSpace(c.PostForm("id"))
+		if id == "" {
+			id = strings.TrimSpace(c.Query("id"))
+		}
+		return id
+	}
+	root.POST("/addPlaylist", func(c *gin.Context) {
+		id := playListID(c)
+		if id == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "缺少歌单 id"})
+			return
+		}
+		if !conf.IsValidMusicApi(conf.Cfg.MusicApi) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "音乐来源不支持"})
+			return
+		}
+		added := conf.AddPlayList(conf.Cfg.MusicApi, id)
+		log.Println("添加歌单", conf.Cfg.MusicApi, id, "结果", added)
+		c.JSON(http.StatusOK, gin.H{"ok": true, "added": added, "api": conf.Cfg.MusicApi})
+	})
+	root.POST("/delPlaylist", func(c *gin.Context) {
+		id := playListID(c)
+		if id == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "缺少歌单 id"})
+			return
+		}
+		removed := conf.RemovePlayList(conf.Cfg.MusicApi, id)
+		c.JSON(http.StatusOK, gin.H{"ok": true, "removed": removed, "api": conf.Cfg.MusicApi})
+	})
+	// 把某个歌单设为默认歌单（上一首回退时播）或闹钟歌单
+	root.POST("/setPlaylistRole", func(c *gin.Context) {
+		role := strings.TrimSpace(c.PostForm("role"))
+		if role == "" {
+			role = strings.TrimSpace(c.Query("role"))
+		}
+		id := playListID(c)
+		if id == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "缺少歌单 id"})
+			return
+		}
+		switch role {
+		case "def":
+			conf.Cfg.DefPlayListId = id
+		case "ne":
+			conf.Cfg.NePlayListId = id
+		default:
+			c.JSON(http.StatusBadRequest, gin.H{"error": "role 只能是 def 或 ne"})
+			return
+		}
+		conf.Save()
+		log.Println("设置歌单角色", role, id)
+		c.JSON(http.StatusOK, gin.H{"ok": true, "role": role, "id": id})
+	})
+
 	// 允许直接浏览缓存，同时支持 WebDAV 上传/删除，当个小网盘用
 	if conf.Cfg.SavePath != "" {
 		root.StaticFS("/music", gin.Dir(conf.Cfg.SavePath, true))

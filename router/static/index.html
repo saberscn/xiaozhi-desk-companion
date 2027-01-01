@@ -58,43 +58,6 @@
             </div>
         </section>
 
-        <form class="card line-card" action="/play" method="get" id="playUrlForm" onsubmit="return playurl()">
-            <div class="line">
-                <span class="line-btn"><button type="submit">播放url</button></span>
-                <span class="line-input"><input type="text" name="url" id="playUrl" value="http://127.0.0.1:8080/static/music.mp3"></span>
-                <span class="line-tail"><label>循环 <input type="checkbox" name="loopMode" value="0"></label></span>
-            </div>
-        </form>
-
-        <form class="card line-card" action="/playlist" method="get" id="playlistForm" onsubmit="return playlist()">
-            <div class="line">
-                <span class="line-btn"><button type="submit">播放歌单</button></span>
-                <span class="line-input"><input type="text" name="id" id="playlistId" placeholder="歌单id或分享链接" value="21777546"></span>
-                <span class="line-tail line-tail-wide">
-                    <select name="random">
-                        <option value="0">顺序播放</option>
-                        <option value="1">随机播放</option>
-                    </select>
-                </span>
-            </div>
-        </form>
-
-        <form class="card line-card" action="/playmusic" method="get" id="playmusicForm" onsubmit="return playmusic()">
-            <div class="line">
-                <span class="line-btn"><button type="submit">播放歌曲</button></span>
-                <span class="line-input"><input type="text" name="id" id="playmusicId" placeholder="歌曲id或分享链接" value="2604307454"></span>
-                <span class="line-tail"><label>循环 <input type="checkbox" name="loopMode" id="loopMode" value="0"></label></span>
-            </div>
-        </form>
-
-        <form class="card line-card" action="/timeStop" method="get" id="timeStopForm">
-            <div class="line">
-                <span class="line-btn"><button type="submit">定时停止</button></span>
-                <span class="line-input"><input type="number" name="min" id="timeStop" value="30.0" min="0" step="0.5"></span>
-                <span class="line-tail">分钟后</span>
-            </div>
-        </form>
-
         <nav class="page-nav">
             <a href="/restart">重启</a>
             <a href="javascript:checkUpdate()">检查更新</a>
@@ -108,32 +71,6 @@
         </nav>
     </div>
     <script>
-        function playlist() {
-            var pl = document.getElementById('playlistId').value
-            saveItem('lastPlayList', pl);
-            return true;
-        }
-        function playmusic() {
-            var pl = document.getElementById('playmusicId').value
-            saveItem('lastPlayMusic', pl);
-            return true;
-        }
-        function playurl() {
-            saveItem('lastPlayUrl', document.getElementById('playUrl').value);
-        }
-        // iOS 无痕模式下 localStorage 会直接抛异常，读写都要包起来
-        function saveItem(key, value) {
-            try {
-                localStorage.setItem(key, value);
-            } catch (e) {}
-        }
-        function readItem(key) {
-            try {
-                return localStorage.getItem(key);
-            } catch (e) {
-                return null;
-            }
-        }
         // 检查更新，只查不下载；有新版本再给出更新按钮
         function checkUpdate() {
             var el = document.getElementById('statusMsg');
@@ -391,24 +328,7 @@
             }
             xhr.send();
         }
-        // 回填上次输入，只在打开页面时做一次：
-        // getStatus 现在会定时跑，回填混在里面会把正在输入的内容刷掉
-        function restoreInputs() {
-            var lastPlayUrl = readItem('lastPlayUrl')
-            if (lastPlayUrl) {
-                document.getElementById('playUrl').value = lastPlayUrl
-            }
-            var lastPlayList = readItem('lastPlayList')
-            if (lastPlayList) {
-                document.getElementById('playlistId').value = lastPlayList
-            }
-            var lastPlayMusic = readItem('lastPlayMusic')
-            if (lastPlayMusic) {
-                document.getElementById('playmusicId').value = lastPlayMusic
-            }
-        }
         window.onload = function () {
-            restoreInputs();
             getStatus();
             // 点状态卡片展开/收起待播放列表（点里面的歌名链接不算）
             document.getElementById('statusMsg').onclick = function(e) {

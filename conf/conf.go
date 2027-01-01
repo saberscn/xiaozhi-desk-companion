@@ -180,7 +180,9 @@ type Config struct {
 	Alarm           map[string][]string `json:"alarm"`
 	NePlayListId    string              `json:"nePlayListId"`
 	DefPlayListId   string              `json:"defPlayListId"`
-	NePlayed        []string            `json:"nePlayed"`
+	// PlayLists 自定义歌单：按音乐来源存歌单 id，Web 后台「我的歌单」里手动添加的公开歌单
+	PlayLists     map[string][]string `json:"playLists"`
+	NePlayed      []string            `json:"nePlayed"`
 	Tz              int                 `json:"tz"`
 	WeatherCityCode string              `json:"weatherCityCode"`
 	Today           string              `json:"today"`
@@ -228,9 +230,11 @@ var (
 		// 闹钟时间 24小时制hhmm 工作日1 休息日2 一次性3 每天4
 		Alarm: map[string][]string{},
 		// 闹钟歌单
-		NePlayListId: "2236121100",
+		NePlayListId: "2919023249",
 		// 按上一曲时默认歌单
-		DefPlayListId: "21777546",
+		DefPlayListId: "12528734646",
+		// 自定义歌单（按平台）
+		PlayLists: map[string][]string{},
 		// 已经播放过的歌曲
 		NePlayed: []string{},
 		// 闹钟音量
@@ -273,6 +277,78 @@ var (
 )
 
 // 加载配置
+// 歌单默认值与一次性迁移用的旧值
+const (
+	// DefaultNePlayListId 闹钟歌单：大自然纯音
+	DefaultNePlayListId = "2919023249"
+	// DefaultDefPlayListId 默认歌单：按上一首回退时播放
+	DefaultDefPlayListId = "12528734646"
+	// 早期版本里写死的歌单 id，启动时一次性迁移到上面的默认值
+	legacyNePlayListId  = "2236121100"
+	legacyDefPlayListId = "21777546"
+)
+
+// NormalizePlayLists 迁移旧的默认歌单，并补齐自定义歌单字段。
+// 返回是否改动了配置，调用方据此决定要不要写回磁盘。
+func NormalizePlayLists() bool {
+	changed := false
+	if Cfg.NePlayListId == "" || Cfg.NePlayListId == legacyNePlayListId {
+		Cfg.NePlayListId = DefaultNePlayListId
+		changed = true
+	}
+	if Cfg.DefPlayListId == "" || Cfg.DefPlayListId == legacyDefPlayListId {
+		Cfg.DefPlayListId = DefaultDefPlayListId
+		changed = true
+	}
+	if Cfg.PlayLists == nil {
+		Cfg.PlayLists = map[string][]string{}
+		changed = true
+	}
+	return changed
+}
+
+// ListPlayLists 取某个音乐来源下自己添加的歌单 id
+func ListPlayLists(api string) []string {
+	if Cfg.PlayLists == nil {
+		return nil
+	}
+	return Cfg.PlayLists[api]
+}
+
+// AddPlayList 往某个来源下添加歌单 id，重复添加返回 false
+func AddPlayList(api, id string) bool {
+	if !IsValidMusicApi(api) || id == "" {
+		return false
+	}
+	if Cfg.PlayLists == nil {
+		Cfg.PlayLists = map[string][]string{}
+	}
+	for _, v := range Cfg.PlayLists[api] {
+		if v == id {
+			return false
+		}
+	}
+	Cfg.PlayLists[api] = append(Cfg.PlayLists[api], id)
+	Save()
+	return true
+}
+
+// RemovePlayList 从某个来源下删除歌单 id
+func RemovePlayList(api, id string) bool {
+	if Cfg.PlayLists == nil {
+		return false
+	}
+	list := Cfg.PlayLists[api]
+	for i, v := range list {
+		if v == id {
+			Cfg.PlayLists[api] = append(list[:i], list[i+1:]...)
+			Save()
+			return true
+		}
+	}
+	return false
+}
+
 func Init() {
 	if _, err := os.Stat("workdayAlarmClock.json"); err != nil {
 		log.Println("配置文件不存在，创建配置文件")
@@ -301,6 +377,10 @@ func Init() {
 	Cfg.Xiaozhi = NormalizeXiaozhi(Cfg.Xiaozhi)
 	// 老配置文件没有音乐来源字段，统一回落网易云
 	Cfg.MusicApi = NormalizeMusicApi(Cfg.MusicApi)
+	// 旧的默认歌单是上游作者的，首次启动换成自己的；同时补齐自定义歌单字段
+	if NormalizePlayLists() {
+		Save()
+	}
 	// 设备身份必须有：MAC / ClientId 为空就随机生成并写回
 	EnsureXiaozhiIdentity()
 }

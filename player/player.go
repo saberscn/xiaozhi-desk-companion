@@ -1157,7 +1157,7 @@ func PlayAlarm() {
 		}
 		if len(PlayList) == 0 {
 			// 你该不是在拿咩咩寻开心吧
-			log.Println("这歌单没一首能放的！你该不是在拿咩咩寻开心吧！")
+			log.Println("这歌单没一首能放的！可能是歌单已失效或全部需要会员！")
 			LoopMode = true
 			queueReplace([]string{"http://127.0.0.1" + conf.Port + "/music.mp3"}, nil)
 		}
