@@ -356,3 +356,4 @@
 - 新增诊断能力（保留）：`logcat -s XZMic` 每秒一条待机麦电平；`logView` 在持续 10 秒静音时打一条“该设备可能没有可用麦克风”；采集线程空读退避。
 - 影响文件：`xiaozhi/XiaozhiBridge.kt`、`ScreenWakeEngine.kt`、`xiaozhi/XiaozhiAudioCapture.kt`、`xiaozhi/XiaozhiAssistant.kt`。
 - 现场设置变动：该电视 `xiaozhi_voicewake` 由 false 改为 true（其余开关已还原）。
+- 复测（修复后用户对着电视大声喊）：`logcat -s XZMic` 电平仍恒为 **-120.0 dBFS**（连续 40+ 秒），确认这台显示器没有可供第三方 App 使用的内置麦克风。
