@@ -246,14 +246,11 @@ func shellInput() {
 }
 
 func updateRepo() string {
-	if conf.IsApp {
-		return "zanjie1999/workdayAlarmClockAndroid"
-	}
-	return "zanjie1999/workdayAlarmClockGo"
+	// 本分支已从上游 fork 自行维护，更新只看自己的仓库，避免被上游版本号误导
+	return "saberscn/xiaozhi-desk-companion"
 }
 
 func checkUpdate(echo bool) {
-	fmt.Println("\n在哔哩哔哩/公众号关注 郑羊羊 查看使用教程\n免费开源，禁止商用，如为购买所得，请举报退款")
 	for i := 0; i < 3; i++ {
 		// 检查更新
 		p, err := update.Check()

@@ -54,6 +54,10 @@ const (
 // 调用方退回旁路方案
 var errNoRelay = errors.New("没有可用的接力方式")
 
+// ErrNoRelease 仓库还没有发布任何 Release（404）。
+// 自维护分支常见这种情况，按「没有新版本」处理，不要当成检查失败反复重试。
+var ErrNoRelease = errors.New("仓库还没有发布 Release")
+
 // tmpCandidates 接力副本可以放的临时目录，优先 /tmp（多数设备上是 tmpfs，
 // 不占程序所在分区），没有再用 $TMPDIR
 func tmpCandidates() []string {
@@ -261,6 +265,9 @@ func latest() (*Release, error) {
 	if err != nil {
 		return nil, err
 	}
+	if resp.R.StatusCode == http.StatusNotFound {
+		return nil, ErrNoRelease
+	}
 	if resp.R.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("GitHub API 返回 %s", resp.R.Status)
 	}
@@ -306,6 +313,10 @@ func pickAsset(rel *Release) *Asset {
 // Check 检查更新
 func Check() (*Plan, error) {
 	rel, err := latest()
+	if errors.Is(err, ErrNoRelease) {
+		// 仓库还没发过 Release：没有可比对的版本，按无更新返回
+		return &Plan{Current: current}, nil
+	}
 	if err != nil {
 		return nil, err
 	}

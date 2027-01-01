@@ -7,8 +7,9 @@
 
 ## P0（阻塞/待确认）
 - [ ] Release 签名方案（当前 `app-full-release-unsigned.apk` 未签名；不提交密钥）
-- [ ] `android/` 嵌套仓库的提交/子模块策略
+- [ ] `android/` 嵌套仓库的提交/子模块策略（已并入单仓库，见 D-026/D-028；待确认是否还要 submodule 方案）
 - [ ] 真机验证本轮图标（桌面/最近任务/Web 配置页 favicon 与标题）及内置唤醒/降噪（已初步通过，继续观察）
+- [ ] **更新检查已改指向 `saberscn/xiaozhi-desk-companion`，但该仓库还没有 Release**：目前 App 只会提示“当前已是最新版本”。若想让「检查更新」真正可用，需要在自维护仓库发布 Release（tag/资产与 `MeUpdater` 的解析规则对齐）
 
 ## 阶段 1：屏幕与唤醒配置模型 + 设置页（原“阶段 B”）— 已完成
 - [x] 新增 `ScreenWakeConfig.kt` 配置模型（`alwaysOnRanges`/`nightOffRanges` 解析校验、默认值、恢复默认）与 `MeSettings` 键

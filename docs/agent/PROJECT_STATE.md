@@ -65,7 +65,7 @@
 ## 5. 构建方式（已验证）
 工具链（本机 PATH 未默认包含，需显式指定）：
 - Git：`D:\Development\Git\cmd\git.exe`（MinGit 2.56.1，家里电脑 2027-01-01 补装，用户级 PATH 已加）
-- Go：`D:\Development\go\bin\go`（go1.27.5 windows/amd64；**家里电脑未装 Go**，仓库内置 `.so` 可直接出包）
+- Go：`D:\Development\go\bin\go`（go1.27.5 windows/amd64；家里电脑 2027-01-01 补装，用于重编 `.so`）
 - JDK：`D:\Development\Java\jdk-11`（Gradle 7.2 / AGP 7.1.2 使用）
 - Android SDK：`%LOCALAPPDATA%\Android\Sdk`（已补装 `platforms;android-32`、`build-tools;32.0.0`，**AGP 还要求 `build-tools;30.0.3`**）
 - Gradle：`D:\Development\gradle-7.2\bin\gradle`（因项目 wrapper 指向 services.gradle.org 下载慢，本地用腾讯镜像下载的同版本 7.2；未改动 wrapper 配置）

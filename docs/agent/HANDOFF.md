@@ -1,5 +1,18 @@
 # HANDOFF
 
+## 本轮（2027-01-01 第十九轮）摘要 — 更新检查改指自维护仓库 + 华为平板验证（D-029）
+- 用户需求：① 时钟页“有新版本v63.4”说明还在查上游作者仓库，要求改指向 `saberscn/xiaozhi-desk-companion`；② 手机换成了华为平板，要求重装并做必要测试，需要激活小智时提醒。
+- 根因：提示来自 Go 层 `checkUpdate()` 的 ECHO，仓库地址由 `updateRepo()` 写死上游；Kotlin `MeUpdater.REPO` 同样是上游。
+- 已做：
+  - Go `updateRepo()` 统一指向 `saberscn/xiaozhi-desk-companion`，并删掉 `checkUpdate()` 开头的上游推广打印。
+  - `update/update.go` 新增 `ErrNoRelease`：仓库没有 Release（404）时按“无更新”返回，不再当检查失败反复重试。
+  - Kotlin `MeUpdater.REPO` 同步改指向，并优雅处理“取不到 Release”。
+  - 家里补装 Go 1.27.5（`D:\Development\go`，阿里云镜像），重新交叉编译 3 个 ABI 的 `libWorkdayAlarmClock.so` 并入库；`.so` 字符串已验证不含上游仓库/推广文案。
+  - 重新出包（`assembleFullDebug` 成功）并安装到 **HUAWEI MatePad 11（DBY-W09 / Android 12 / 1600×2560）**。
+- 平板验证：全新安装成功；启动直达全屏时钟（暗色）、底部提示不再重叠；MENU 打开控制中心（媒体卡片“未在播放”、4 快捷开关、快捷入口全部正常）；表盘与日历、设置中心、设备控制台均正常；时钟页 ECHO 显示“当前已是最新版本 v63.3”（已不再连上游）。
+- 已知小问题：平板“电池：未知”（鸿蒙未返回电量广播）；打开控制台会弹系统“所有文件访问”授权页（本地音乐所需，既有行为）。
+- 待用户操作：小智尚未激活 —— 设置中心 → 小智与语音 → 小智AI → 打开“启用小智AI” → 点“激活状态”拿 6 位激活码 → 到 xiaozhi.me 添加设备绑定；激活后再验证语音指令。
+
 ## 本轮（2027-01-01 第十八轮）摘要 — 家里电脑环境补齐 + 手机真机验证控制中心（D-027）
 - 用户需求：在家里电脑续接任务，先理顺环境与前置条件，再安装到手机并验证控制中心。
 - 环境事实：家里的机器是全新环境——**没有 git / JDK / Gradle / Android SDK，`D:\Development` 不存在**；仓库已由 Nextcloud 同步到同一路径。

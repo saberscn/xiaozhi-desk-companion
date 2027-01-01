@@ -252,3 +252,23 @@
 - 决策：把该规则改为根锚定 `/workdayAlarmClock`（只忽略仓库根目录的 Go 可执行文件），保留 `workdayAlarmClock.exe`；随后把 `com/zyyme/**` 与测试源码补入版本库。
 - 提醒：以后新增忽略规则注意大小写与路径锚定；`.gitignore` 里与源码目录同名的条目会静默吞掉整个包。
 - 影响文件：`.gitignore`。
+
+## D-029 更新检查改指向自维护仓库 + 平板（HUAWEI MatePad 11）验证
+- 日期：2027-01-01
+- 用户反馈：时钟页仍显示“有新版本v63.4”，说明还在查上游作者的仓库；要求改指向自己的 `saberscn/xiaozhi-desk-companion`。
+- 事实：该提示来自 Go 层 `workdayAlarmClock.go` 的 `checkUpdate()` → `app.SendLocal("ECHO 有新版本v" + p.Latest)`；仓库地址由 `updateRepo()` 硬编码上游（App 走 `zanjie1999/workdayAlarmClockAndroid`，非 App 走 `…Go`）。Kotlin 侧 `MeUpdater.REPO` 也是上游仓库。
+- 决策/实现：
+  - Go `updateRepo()` 统一返回 `saberscn/xiaozhi-desk-companion`；同时删掉 `checkUpdate()` 开头的上游推广 println（与 D-010 一致）。
+  - `update/update.go`：新增 `ErrNoRelease`，GitHub 返回 404（仓库还没有任何 Release）视为“没有新版本”，`Check()` 返回只有 `Current` 的 Plan，不再当成检查失败每 4 分钟重试刷日志。
+  - Kotlin `MeUpdater.REPO` 改为 `saberscn/xiaozhi-desk-companion`；`resolveReleaseInfo()` 捕获取不到 Release 的情况，写一条“没有可用的新版本信息（仓库可能还没有发布 Release）”，不弹错误。
+  - 因 `.so` 是预编译入库的，改 Go 必须重编：家里装了 Go 1.27.5（`D:\Development\go`，阿里云镜像），按 PROJECT_STATE 的 3 个 `GOOS/GOARCH` 交叉编译回 `android/app/libs/*/libWorkdayAlarmClock.so`（`CGO_ENABLED=0 GOEXPERIMENT=simd`，`go env -w GOPROXY=https://goproxy.cn,direct`）。
+  - 验证：新 `.so` 字符串里已无 `zanjie1999/workdayAlarmClockAndroid`、无“郑羊羊”，含 `saberscn/xiaozhi-desk-companion`；平板上首次启动时钟页 ECHO 显示“当前已是最新版本 v63.3”。
+- 设备验证（HUAWEI MatePad 11 / DBY-W09 / Android 12 / 1600×2560）：
+  - 全新安装成功（该机此前没装过），启动直达全屏时钟、暗色；底部提示不再与日期重叠。
+  - MENU 键打开控制中心：媒体卡片“未在播放”、4 个快捷开关、快捷入口（表盘与日历/音乐与播放列表/生活助手/设置中心/设备控制台）全部正常。
+  - 表盘与日历：月历今日高亮、下一闹钟/倒计时、闹钟列表空态正常。
+  - 设置中心与设备控制台正常；控制台显示 `HUAWEI DBY-W09 · Android 12`、后台地址、`小智 AI：未开启`、`版本 63.3 (204)`；日志里出现 `Cannot bind netlink socket: Permission denied`（鸿蒙限制，不影响功能）。
+  - 已知小问题：平板 `电池：未知`（EMUI/鸿蒙未返回电量广播），不影响其它功能。
+  - 打开设备控制台时系统弹出“所有文件访问”授权页（应用请求 MANAGE_EXTERNAL_STORAGE，用于本地音乐），属既有行为。
+- 未完成：小智未激活（需设备端拿 6 位激活码到 xiaozhi.me 绑定），语音相关项待激活后验证。
+- 影响文件：`workdayAlarmClock.go`、`update/update.go`、`android/app/src/main/java/com/zyyme/workdayalarmclock/MeUpdater.kt`、`android/app/libs/*/libWorkdayAlarmClock.so`。

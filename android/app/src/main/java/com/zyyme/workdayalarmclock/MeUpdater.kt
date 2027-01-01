@@ -26,7 +26,8 @@ import java.util.Locale
  * 进度全部输出到控制台(logView)
  */
 object MeUpdater {
-    private const val REPO = "zanjie1999/workdayAlarmClockAndroid"
+    // 本分支自己维护，更新只查自己的仓库，不再指向上游作者的仓库
+    private const val REPO = "saberscn/xiaozhi-desk-companion"
     private const val LATEST_RELEASE_API = "https://api.github.com/repos/$REPO/releases/latest"
 
     /** 语音唤醒插件：单独一个 release，tag 固定为 voicewake */
@@ -410,7 +411,13 @@ object MeUpdater {
      */
     private fun resolveReleaseInfo(currentVersion: String): ReleaseInfo? {
         log("当前版本 $currentVersion，正在检查新版本…")
-        val latest = fetchLatestRelease()
+        // 自己的仓库还没发 Release 时接口返回 404，按“没有新版本”处理，不当作错误刷屏
+        val latest = try {
+            fetchLatestRelease()
+        } catch (e: Exception) {
+            log("没有可用的新版本信息（仓库可能还没有发布 Release）：${e.message}")
+            return null
+        }
         if (!isNewer(latest.version, currentVersion)) {
             log("已是最新版本 ${latest.version}，无需更新")
             return null

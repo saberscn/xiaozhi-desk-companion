@@ -48,6 +48,7 @@ Test-Path "$env:LOCALAPPDATA\Android\Sdk\platforms\android-32"
 | JDK 11 | `D:\Development\Java\jdk-11` | 清华 Adoptium 镜像 Temurin 11.0.33.1 |
 | Gradle 7.2 | `D:\Development\gradle-7.2` | 腾讯镜像 `gradle-7.2-bin.zip` |
 | Android SDK | `%LOCALAPPDATA%\Android\Sdk` | dl.google.com 离线包：`platform-tools`、`platform-32_r01.zip`（解包后目录叫 `android-12`，要改成 `android-32`）、`build-tools_r32-windows.zip`（带 hash 前缀的 URL）、`build-tools_r30.0.3-windows.zip` |
+| Go（可选，改 Go 层才需要） | `D:\Development\go` | 阿里云镜像 `go1.27.5.windows-amd64.zip`（golang.google.cn 下载中途易卡住） |
 
 要点：
 - **必须同时装 `build-tools;30.0.3`**，否则 `assembleFullDebug` 会报 `Failed to install build-tools;30.0.3`。
@@ -55,7 +56,7 @@ Test-Path "$env:LOCALAPPDATA\Android\Sdk\platforms\android-32"
 - 用户级环境变量：`JAVA_HOME=D:\Development\Java\jdk-11`、`ANDROID_HOME`/`ANDROID_SDK_ROOT` 指向 SDK；PATH 加 `D:\Development\Git\cmd`、`jdk-11\bin`、SDK `platform-tools`、`gradle-7.2\bin`。
 - 不装 Go 也能出包（依赖 `.so` 与模型已入库）。
 - **构建和 adb 安装不要放在受限沙箱里跑**：Gradle 会写 SDK 的 `package.xml`/`.knownPackages`，签名会写 `~/.android/debug.keystore`，被拦截就会失败。
-- 家里没装 Go 时**不要**改 Go 层；只改 Kotlin/资源即可。
+- 不装 Go 也能出包（依赖 `.so` 与模型已入库）；**要改 Go 层就必须装 Go**（家里 2027-01-01 已装 1.27.5 到 `D:\Development\go`），重编命令见 PROJECT_STATE 第 5 节。
 
 ## 3. 构建（PowerShell）
 
