@@ -1,5 +1,14 @@
 # HANDOFF
 
+## 本轮（2027-01-01 第二十五轮）摘要 — 电视“喊小智没反应”排查与修复（D-034）
+- 设备：飞利浦智能显示器（Android 9 / armeabi-v7a / 非触摸），ADB `192.168.1.58:5555`。
+- 找到 3 层原因：
+  1. 该机 `xiaozhi_voicewake=false`，唤醒词监听根本没开（已改为 true）。
+  2. **App 内部抢麦（真 bug）**：开机时独立环境采集先占麦，待机唤醒采集接手时海思 AIAO HAL 让新 AudioRecord 永远 `read=0`，日志百万级空读、单核空转。修复：`XiaozhiBridge` 加 3s 开麦占位锁；语音唤醒开启时不再起独立环境采集；`XiaozhiAudioCapture` 对 read=0 加 20ms 退避与计数日志。
+  3. **该机麦克风恒静音**：修复后采集正常出帧，但 `logcat -s XZMic` 电平恒为 -120 dBFS（全 0）；停掉 `com.aispeech.tvui` / `com.bestv.voiceAssist`、换 VOICE_COMMUNICATION 音源都一样。结论：无第三方可用内置麦（电视语音走 `RECORDER_MODE=external` 的遥控器/远场通道），需外接 USB 麦或 WO Mic。
+- 新增诊断：`logcat -s XZMic` 看待机麦电平；`logView` 连续 10s 静音会提示“可能没有可用麦克风”。
+- 现场：电视已装最新 Debug APK；`xiaozhi_voicewake` 已开，其余开关还原。待用户决定接 USB 麦还是手机 WO Mic。
+
 ## 本轮（2027-01-01 第二十四轮）摘要 — 飞利浦电视麦克风硬件核查（有麦，且已被本 App 占用录音）
 - 疑问：用户觉得这台飞利浦显示器没有麦克风。
 - 核查结论：**有内置麦克风**（Hisilicon HISI-AIAO 声卡，音频策略里有 `AUDIO_DEVICE_IN_BUILTIN_MIC`（address=bottom）与 `AUDIO_DEVICE_IN_BACK_MIC` 两个输入设备；`AudioFlinger` 里 `AudioIn_2E` 正以 16 kHz/单声道 active，记录到 `1 Tracks of which 1 are active`，`Active Client` 的 pid 正是本 App（3033），输入设备从 BACK_MIC 切到 BUILTIN_MIC）。

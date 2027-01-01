@@ -340,3 +340,19 @@
   - 大屏控制中心连按 DOWN：`desk_cc_row_clock_face → desk_cc_row_layout → desk_cc_row_settings` 均可达；「布局与样式」弹窗可打开且选项可用方向键；大屏控制中心 BACK 先收面板。
 - 说明：大屏控制中心里四个开关是**横向**排列，左右键切换、下键直接到下面的行，属正常 D-pad 行为；媒体按钮需从开关行向上。
 - 影响文件：`ClockActivity.kt`。
+
+## D-034 电视端“喊小智没反应”排查：唤醒开关是关的 + App 内部抢麦 + 该机麦克风恒静音
+- 日期：2027-01-01
+- 设备：飞利浦智能显示器（TPV V560V2_CPDP1_0_5900，Android 9，1920×1080，armeabi-v7a，非触摸）
+- 现象：小智已激活，大声喊唤醒词偶尔有反应，之后基本不响应；用户怀疑“抢麦”。
+- 排查过程与结论（全部用 ADB，无触摸/截图）：
+  1. **唤醒词监听根本没开**：`me_settings.xml` 里 `xiaozhi_voicewake=false`。改为 true 后日志出现 `语音唤醒：开始待机监听`。
+  2. **App 内部抢麦（真 bug）**：开机时 `ScreenWakeEngine` 先起独立环境采集（`AmbientSoundMonitor`），随后待机唤醒采集接手时，该机海思 AIAO HAL 会让新 AudioRecord **永远 read=0**。实测日志出现百万级 `麦克风没数据（read=0）`，1 秒内空转上万次，唤醒彻底失效。
+     - 修复 A：`XiaozhiBridge` 增加 3 秒“开麦占位锁”（`notifyXiaozhiMicWillStart` 置位、`notifyXiaozhiMicStarted` 解除），封住“环境采集被 tick 重新拉起”的窗口。
+     - 修复 B：`ScreenWakeEngine.updateAmbientFallback` 在**语音唤醒开启时不再启动独立环境采集**（唤醒采集本身已把同一路 PCM 复喂 `AmbientSoundDetector`，功能不丢），从根上避免开机阶段两次开麦交接。
+     - 修复 C：`XiaozhiAudioCapture` 对 `read=0` 加 20ms 退避、空读计数与线程退出日志（原来静默 continue 会 100% 占满一个核）。
+  3. **该机麦克风数据恒为数字静音**：修复抢麦后唤醒采集正常出帧（无 read=0），但新增日志 `XZMic` 显示电平恒为 **-120.0 dBFS**（全 0 样本）；停掉电视自带语音服务（`com.aispeech.tvui`、`com.bestv.voiceAssist`）后依旧；换 `VOICE_COMMUNICATION` + `MODE_IN_COMMUNICATION` 音源也一样。音频策略里虽有 `AUDIO_DEVICE_IN_BUILTIN_MIC(address=bottom)` 与 `BACK_MIC`，但 HAL 不供数；电视自身语音链路是 `RECORDER_MODE=external`（远场/语音遥控器通道），第三方 App 取不到。
+  - 结论：这台显示器没有可供第三方 App 使用的内置麦克风，唤醒词必须外接麦克风（USB 麦克风/USB 声卡，设备具备 `android.hardware.usb.host`；或用 WO Mic 让手机当麦）。
+- 新增诊断能力（保留）：`logcat -s XZMic` 每秒一条待机麦电平；`logView` 在持续 10 秒静音时打一条“该设备可能没有可用麦克风”；采集线程空读退避。
+- 影响文件：`xiaozhi/XiaozhiBridge.kt`、`ScreenWakeEngine.kt`、`xiaozhi/XiaozhiAudioCapture.kt`、`xiaozhi/XiaozhiAssistant.kt`。
+- 现场设置变动：该电视 `xiaozhi_voicewake` 由 false 改为 true（其余开关已还原）。

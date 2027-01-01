@@ -307,6 +307,8 @@ class XiaozhiAudioCapture(
     private fun captureLoop(recorder: AudioRecord) {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
         val readBuffer = ShortArray(READ_SAMPLES)
+        // 排查“麦克风被别家抢走”：read 返回 0 时原来的代码是静默 continue，外部完全看不出来
+        var zeroReads = 0
         try {
             while (running.get()) {
                 val read = try {
@@ -320,7 +322,20 @@ class XiaozhiAudioCapture(
                         if (running.get()) onError("麦克风读取错误 code=$read")
                         break
                     }
+                    zeroReads++
+                    if (zeroReads == 1 || zeroReads % 100 == 0) {
+                        log("麦克风没数据（read=0，第 $zeroReads 次，录音状态=${recorder.recordingState}）")
+                    }
+                    // 别空转：read=0 时原样 continue 会变成每秒几十万次死循环，白白烧 CPU
+                    try {
+                        Thread.sleep(20)
+                    } catch (ignored: InterruptedException) {
+                    }
                     continue
+                }
+                if (zeroReads > 0) {
+                    log("麦克风恢复供数（之前空读 $zeroReads 次）")
+                    zeroReads = 0
                 }
                 samplesRead += read
                 // 打断阈值比的是**原始**电平：增益会把 RMS 拉到统一目标，
@@ -339,6 +354,7 @@ class XiaozhiAudioCapture(
             }
         } finally {
             running.set(false)
+            log("采集线程退出（空读 $zeroReads 次）")
             encodeThread?.interrupt()
             try {
                 encodeThread?.join(ENCODE_JOIN_MS)

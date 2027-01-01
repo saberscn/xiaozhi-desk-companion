@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import com.zyyme.workdayalarmclock.MeAccessibilityService
 import com.zyyme.workdayalarmclock.MeService
 import com.zyyme.workdayalarmclock.MeSettings
@@ -1222,12 +1223,36 @@ object XiaozhiAssistant {
             false
         }
         val ambientDetector = AmbientSoundDetector(ctx)
+        // 待机麦电平：每秒打一条 logcat（tag XZMic），排查“喊了没反应”时直接看有没有声音进来
+        var levelFrames = 0
+        var silentSeconds = 0
+        var silentWarned = false
         val created = XiaozhiAudioCapture(
             denoise = idleDenoise,
             autoGain = config.autoGain,
             aiDenoise = idleAiDenoise,
             onPacket = {},
-            onLevel = {},
+            onLevel = { rms ->
+                if (++levelFrames >= 50) {
+                    levelFrames = 0
+                    val db = if (rms <= 0.0) -120.0 else 20 * Math.log10(rms / 32768.0)
+                    Log.d("XZMic", "待机麦电平 ${(db * 10).toInt() / 10.0} dBFS")
+                    // 恒为数字静音：多半是设备没有可用麦克风（或 HAL 把输入静音了）
+                    if (db <= -100.0) {
+                        silentSeconds++
+                        if (silentSeconds == 10 && !silentWarned) {
+                            silentWarned = true
+                            log("语音唤醒：麦克风输入持续静音，该设备可能没有可用麦克风（可外接 USB 麦或用 WO Mic）")
+                        }
+                    } else {
+                        silentSeconds = 0
+                        if (silentWarned) {
+                            silentWarned = false
+                            log("语音唤醒：麦克风已检测到声音，恢复正常")
+                        }
+                    }
+                }
+            },
             onError = { message ->
                 log("语音唤醒：录音出错 $message")
                 post { stopIdleListening(releaseEngine = false) }
@@ -1242,7 +1267,10 @@ object XiaozhiAssistant {
                 }
             }
         )
-        if (created.start(encode = false)) {
+        val captureStarted = created.start(encode = false)
+        // 开麦尝试结束（不管成没成），解除对小智开麦窗口的占位，环境监听可以照常恢复
+        XiaozhiBridge.notifyXiaozhiMicStarted()
+        if (captureStarted) {
             idleCapture = created
             idleSignature = signature
             idleListeningActive = true

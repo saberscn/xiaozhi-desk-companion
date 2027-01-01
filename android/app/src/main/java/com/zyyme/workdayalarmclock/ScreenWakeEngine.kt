@@ -233,7 +233,13 @@ class ScreenWakeEngine(
 
     /** 管理独立环境采集：需要监听、未复用待机采集、且麦克风空闲时才启动 */
     private fun updateAmbientFallback(config: ScreenWakeConfig, idleListeningActive: Boolean, nowMs: Long) {
+        // 语音唤醒开着时不要再开独立环境采集：
+        // 1) 唤醒采集本身已经把同一路 PCM 喂给 AmbientSoundDetector，功能不丢；
+        // 2) 开机时环境采集会先抢到麦克风，等唤醒采集接手时有些 HAL（实测海思 AIAO）会
+        //    一直 read=0 不供数，唤醒词就彻底失效了。
+        val wakeWillCoverMic = MeSettings.isXiaozhiVoiceWake(appContext)
         val wanted = config.enableMicMonitor &&
+            !wakeWillCoverMic &&
             !idleListeningActive &&
             XiaozhiBridge.canStartAmbientCapture()
         val current = ambientFallback

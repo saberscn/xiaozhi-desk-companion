@@ -1,5 +1,6 @@
 package com.zyyme.workdayalarmclock.xiaozhi
 
+import android.os.SystemClock
 import com.zyyme.workdayalarmclock.womic.WomicMicServer
 
 /**
@@ -35,13 +36,32 @@ object XiaozhiBridge {
 
     /** 环境监听是否可以启动独立 AudioRecord */
     fun canStartAmbientCapture(): Boolean =
-        !isXiaozhiUsingMic() && !isExternalMicInUse()
+        SystemClock.elapsedRealtime() >= micGuardUntilMs &&
+                !isXiaozhiUsingMic() && !isExternalMicInUse()
+
+    /**
+     * 小智从"准备开麦"到 `isIdleListeningActive` 变 true 之间有一段窗口，
+     * 这期间 ScreenWakeEngine 的 tick 可能反过来把环境监听拉起来，第二个 AudioRecord 一开，
+     * 小智那一路就永远 read=0（实测飞利浦电视上会直接卡死在空读）。
+     * 用一个短时间的占位锁把这段窗口封住。
+     */
+    @Volatile
+    private var micGuardUntilMs = 0L
 
     /** 小智准备打开 AudioRecord 前调用：同步让环境监听独立采集让出麦克风 */
     fun notifyXiaozhiMicWillStart() {
+        micGuardUntilMs = SystemClock.elapsedRealtime() + MIC_START_GUARD_MS
         try {
             listener?.onXiaozhiMicWillStart()
         } catch (_: Throwable) {
         }
     }
+
+    /** 小智开麦结束（成功或失败）后立刻解除占位，不用等自然过期 */
+    fun notifyXiaozhiMicStarted() {
+        micGuardUntilMs = 0L
+    }
+
+    /** 占位窗口：够覆盖 AudioRecord 构造 + startRecording，失败时也会被 [notifyXiaozhiMicStarted] 提前解开 */
+    private const val MIC_START_GUARD_MS = 3_000L
 }
