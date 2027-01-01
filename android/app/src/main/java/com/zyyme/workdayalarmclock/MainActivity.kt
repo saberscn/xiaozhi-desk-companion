@@ -21,10 +21,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
-import com.zyyme.workdayalarmclock.applist.AppListActivity
 import com.zyyme.workdayalarmclock.camera.AmbientBrightnessController
 import com.zyyme.workdayalarmclock.clockface.ClockFaceStyle
-import com.zyyme.workdayalarmclock.settings.SettingsActivity
 import com.zyyme.workdayalarmclock.xiaozhi.XiaozhiAssistant
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.exitProcess
@@ -191,27 +189,6 @@ class MainActivity : AppCompatActivity() {
                 refreshLogView.run()
             }
         }
-        findViewById<View>(R.id.btn_open_clock).setOnClickListener {
-            openClockWithExtra(null)
-        }
-        findViewById<View>(R.id.btn_open_control_center).setOnClickListener {
-            openClockWithExtra("openControlCenter" to true)
-        }
-        findViewById<View>(R.id.btn_open_calendar).setOnClickListener {
-            startActivity(Intent(this, CalendarActivity::class.java))
-        }
-        findViewById<View>(R.id.btn_open_web).setOnClickListener {
-            startActivity(Intent(this, WebActivity::class.java))
-        }
-        findViewById<View>(R.id.btn_open_settings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        findViewById<View>(R.id.btn_open_applist).setOnClickListener {
-            startActivity(Intent(this, AppListActivity::class.java))
-        }
-        findViewById<View>(R.id.btn_open_playlist).setOnClickListener {
-            startActivity(Intent(this, PlayListActivity::class.java))
-        }
         findViewById<View>(R.id.btn_restart_service).setOnClickListener {
             val service = MeService.me
             if (service == null) {
@@ -267,14 +244,6 @@ class MainActivity : AppCompatActivity() {
                 false
             }
         }
-    }
-
-    private fun openClockWithExtra(extra: Pair<String, Boolean>?) {
-        val intent = MeSettings.createClockIntent(this).apply {
-            putExtra("clockMode", true)
-            if (extra != null) putExtra(extra.first, extra.second)
-        }
-        startActivity(intent)
     }
 
     fun shellOnEnter() {
@@ -344,7 +313,7 @@ class MainActivity : AppCompatActivity() {
             else -> "小智 AI：已开启 · 待命中"
         }
         val style = ClockFaceStyle.read(this).label
-        val clockMode = if (MeSettings.isEnabled(this, MeSettings.KEY_DESK_CLOCK)) "大屏时钟" else "小屏时钟"
+        val clockMode = if (MeSettings.isEnabled(this, MeSettings.KEY_DESK_CLOCK)) "大屏桌面" else "表盘时钟"
         val dark = !MeSettings.isEnabled(this, MeSettings.KEY_WHITE)
         val screenOn = if (MeSettings.isEnabled(this, MeSettings.KEY_DESK_KEEP_SCREEN_ON)) "常亮" else "跟随系统"
         tvStatusClock.text = "时钟：$clockMode · 表盘 $style · ${if (dark) "暗色" else "亮色"} · 屏幕$screenOn"

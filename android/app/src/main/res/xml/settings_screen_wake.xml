@@ -67,12 +67,13 @@
             app:updatesContinuously="true" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="时钟样式">
+    <PreferenceCategory android:title="表盘时钟样式">
         <ListPreference
             android:defaultValue="classic"
             android:entries="@array/screen_wake_clock_styles"
             android:entryValues="@array/screen_wake_clock_style_values"
             android:key="clock_style"
+            android:summary="仅在「表盘时钟」下显示：需先关闭设置页里的大屏桌面模式"
             android:title="时钟表盘样式" />
     </PreferenceCategory>
 

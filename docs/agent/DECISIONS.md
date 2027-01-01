@@ -307,3 +307,22 @@
   4. 默认壁纸：确认**是写死的资源** `android/app/src/main/res/drawable-nodpi/desk.jpg`（527KB），加载顺序为：`/sdcard/zyymeWallpaper` 轮换图 → `filesDir/desk.mp4|desk.jpg` 手动设置 → `R.drawable.desk` 兜底。用户提供新图后直接替换该文件即可，无需改代码。
 - 验证（平板）：大屏时钟底部出现提示条，点按能打开控制中心；控制中心只剩媒体卡片 + 四个开关 + 「布局与样式」「设置中心」；时钟页控制中心不再有快捷入口，底部有「设置中心」；时钟页/大屏页表盘与手势正常。
 - 影响文件：`android/app/src/main/res/layout/{activity_desk,view_control_center,view_desk_control_center,activity_calendar,activity_main}.xml`、`AndroidManifest.xml`、`MeService.kt`、`xiaozhi/XiaozhiMcp.kt`、`ClockActivity.kt`、`DeskActivity.kt`、`CalendarActivity.kt`。
+
+## D-032 两种时钟界面互切打通 + 设备控制台去掉「常用操作」
+- 日期：2027-01-01
+- 用户反馈：App 启动后进的是「大屏桌面」（时间在左下、播放控制在右下、大片壁纸）；上滑控制中心只有媒体条 + 4 个开关 +「布局与样式」「设置中心」。在两种菜单里都找不到「经典/卡片/翻页」表盘样式切换；乱点后掉进早期表盘页，却又回不到大屏桌面。怀疑与设置里「时钟模式 / 自动回到时钟 / 使用大屏时钟」有关。另外要求删掉设备控制台的「常用操作」。
+- 根因（捋清后的实际逻辑）：
+  1. 产品里是**两套并列的时钟界面**，由 `MeSettings.KEY_DESK_CLOCK`（`desk_clock`）二选一：
+     - `true` → `DeskActivity`「大屏桌面」：四角内容（可配时间/播放/待办/置顶应用）+ 壁纸，**没有表盘概念**，所以找不到样式切换；
+     - `false` → `ClockActivity`「表盘时钟」：经典/翻页/钟表/绿荫/灵动五种表盘，样式由 `clock_style` 决定。
+     `MeSettings.createClockIntent()` 与 `LauncherActivity` 都按这个键选 Activity。
+  2. `MeService.applyFirstLaunchModeDefaults()` 在无 `workdayAlarmClock.json` 时，对 `clockModeModel`/`deskModeModel`/`isLargeLandscapeScreen()`（平板命中）自动把 `desk_clock` 置 `true`，所以平板首次启动就是大屏桌面。
+  3. 两侧原先**没有任何互切入口**：大屏侧只有「布局与样式 / 设置中心」，表盘样式只存在于表盘侧控制中心与设置页深层的「屏幕与唤醒」，用户无法自我解释，观感就是“逻辑混乱、回不去”。
+- 决策与实现：
+  1. 大屏桌面控制中心新增一行「切换为表盘时钟 · 经典·卡片·翻页 ›」（`view_desk_control_center.xml` 的 `desk_cc_row_clock_face`）；大屏「布局与样式」菜单第一项也加了「切换为表盘时钟（经典/卡片/翻页）」。两者都调用 `DeskActivity.switchToFaceClock()`：`desk_clock=false` → 启动 `ClockActivity` → `finish()`。
+  2. 表盘时钟控制中心底部新增一行「切换为大屏桌面 · 四角布局 ›」（`view_control_center.xml` 的 `row_cc_desk_mode`），调用 `ClockActivity.switchToDeskMode()`：`desk_clock=true` → 启动 `DeskActivity` → `finish()`。
+  3. 设置页文案改清楚（`settings_root.xml`）：`desk_clock` 改名「大屏桌面模式」，summary 明确「开=四角布局桌面、没有表盘样式；关=全屏表盘时钟，可选经典/卡片/翻页；也可在控制中心一键切换」；`clock` 改名「启动后自动回到时钟」，summary 说明它只管“开机/服务启动 10 秒后切回当前时钟界面”。`settings_screen_wake.xml` 的表盘样式分组改名「表盘时钟样式」并加 summary「仅在表盘时钟下显示：需先关闭大屏桌面模式」。
+  4. 设备控制台 `activity_main.xml` 删除「常用操作」整块（打开全屏时钟 / 打开控制中心 / 闹钟与日历 / Web 后台 / 设置中心 / 应用列表 / 播放列表）及 `MainActivity` 对应监听与 `openClockWithExtra()`、无用 import；保留状态、后台服务、诊断、开发者选项。`tv_status_clock` 文案由「大屏时钟/小屏时钟」改为「大屏桌面/表盘时钟」。
+- 验证（平板 DBY-W09 实装，`lastUpdateTime=2027-01-01 16:51:58`）：大屏控制中心出现「切换为表盘时钟」；点击后 `mResumedActivity=ClockActivity`、`desk_clock=false`；表盘抽屉底部出现「切换为大屏桌面」，点击后回到 `DeskActivity`、`desk_clock=true`；大屏「布局与样式」首项为「切换为表盘时钟（经典/卡片/翻页）」；`MainActivity` 正常启动无崩溃，页面已无「常用操作」。
+- 未做/说明：大屏桌面按设计不渲染表盘，因此只给“切到表盘时钟”的出口，不提供样式切换；`applyFirstLaunchModeDefaults()` 的机型/大屏自动默认保留（只影响首次启动，之后可用新入口自由切换）。
+- 影响文件：`android/app/src/main/res/layout/{view_desk_control_center,view_control_center,activity_main}.xml`、`android/app/src/main/res/xml/{settings_root,settings_screen_wake}.xml`、`DeskActivity.kt`、`ClockActivity.kt`、`MainActivity.kt`。

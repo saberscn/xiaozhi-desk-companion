@@ -1005,6 +1005,10 @@ class DeskActivity : AppCompatActivity() {
             closeDeskControlCenter()
             openCountdown()
         }
+        findViewById<View>(R.id.desk_cc_row_clock_face).setOnClickListener {
+            closeDeskControlCenter()
+            switchToFaceClock()
+        }
         findViewById<View>(R.id.desk_cc_row_layout).setOnClickListener {
             closeDeskControlCenter()
             showDeskMenu()
@@ -1113,6 +1117,8 @@ class DeskActivity : AppCompatActivity() {
         val lightText = MeSettings.isEnabled(this, MeSettings.KEY_DESK_LIGHT_TEXT, true)
         val keepScreenOn = MeSettings.isEnabled(this, MeSettings.KEY_DESK_KEEP_SCREEN_ON)
         val items = mutableListOf<String>()
+        val switchFaceItemIndex = items.size
+        items += "切换为表盘时钟（经典/卡片/翻页）"
         val countdownItemIndex = items.size
         items += "倒计时"
         val appListIndex = items.size
@@ -1154,6 +1160,7 @@ class DeskActivity : AppCompatActivity() {
         val dialog = AlertDialog.Builder(this)
             .setItems(items.toTypedArray()) { _, which ->
                 when {
+                    which == switchFaceItemIndex -> switchToFaceClock()
                     which == countdownItemIndex -> openCountdown()
                     which == appListIndex -> openAppList()
                     which == wallpaperIndex -> chooseWallpaper()
@@ -1215,6 +1222,17 @@ class DeskActivity : AppCompatActivity() {
             .create()
         dialog.setCanceledOnTouchOutside(true)
         showImmersiveDialog(dialog)
+    }
+
+    /** 大屏桌面 → 表盘时钟（经典/卡片/翻页），同时把「大屏桌面」开关同步关掉 */
+    private fun switchToFaceClock() {
+        MeSettings.setEnabled(this, MeSettings.KEY_DESK_CLOCK, false)
+        val intent = Intent(this, ClockActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("clockMode", true)
+        }
+        startActivity(intent)
+        finish()
     }
 
     private fun showLyricsPositionDialog(positionNames: Array<String>, position: Int) {

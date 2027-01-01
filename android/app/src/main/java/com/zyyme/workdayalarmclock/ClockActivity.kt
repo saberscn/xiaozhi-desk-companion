@@ -671,6 +671,17 @@ class ClockActivity : AppCompatActivity() {
         moveTaskToBack(true)
     }
 
+    /** 表盘时钟 → 大屏桌面（四角布局），同时把「大屏桌面」开关打开 */
+    private fun switchToDeskMode() {
+        MeSettings.setEnabled(this, MeSettings.KEY_DESK_CLOCK, true)
+        val intent = Intent(this, DeskActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("clockMode", true)
+        }
+        startActivity(intent)
+        finish()
+    }
+
     private fun setFullScreenClock() {
         showLyrics = MeSettings.isEnabled(this, MeSettings.KEY_LYRICS)
         loadClockWallpaper()
@@ -1297,7 +1308,11 @@ class ClockActivity : AppCompatActivity() {
             showCountdownOverlay()
         }
 
-        // 控制中心底部：只留设置中心一个入口，避免顶部堆一堆历史操作
+        // 控制中心：大屏桌面 / 设置中心
+        findViewById<View>(R.id.row_cc_desk_mode).setOnClickListener {
+            closeClockDrawer()
+            switchToDeskMode()
+        }
         findViewById<View>(R.id.row_cc_settings).setOnClickListener {
             closeClockDrawer()
             startActivity(Intent(this, SettingsActivity::class.java))

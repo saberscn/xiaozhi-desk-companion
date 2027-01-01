@@ -4,11 +4,12 @@
     <PreferenceCategory android:title="时钟与显示">
         <SwitchPreferenceCompat
             android:key="clock"
-            android:summary="自动回到时钟、桌面模式相关行为"
-            android:title="时钟模式" />
+            android:summary="开机/后台服务启动 10 秒后切回当前时钟界面；关闭则停留在最后使用的界面"
+            android:title="启动后自动回到时钟" />
         <SwitchPreferenceCompat
             android:key="desk_clock"
-            android:title="使用大屏时钟" />
+            android:summary="开：四角布局桌面（时间/播放控制贴角、大片壁纸），没有表盘样式；关：全屏表盘时钟，可选经典/卡片/翻页。也可在时钟控制中心一键切换"
+            android:title="大屏桌面模式" />
         <SwitchPreferenceCompat
             android:key="auto_back_clock"
             android:title="自动回到时钟" />
