@@ -1,5 +1,5 @@
 /*
- * 工作咩闹钟 Go
+ * 小智助手 Go
  * zyyme 20230630
  */
 
@@ -407,7 +407,7 @@ func main() {
 	}
 	// 设置时区
 	time.Local = time.FixedZone("UTC+", conf.Cfg.Tz*3600)
-	log.Println("工作咩闹钟 v" + VERSION)
+	log.Println("小智助手 v" + VERSION)
 	log.Println("当前时区", time.Local, conf.Cfg.Tz)
 	conf.WorkDayApi()
 	if conf.AppProto() {

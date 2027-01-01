@@ -1,0 +1,11 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#1E2A44"/>
+
+  <!-- 五根声波竖条：居中，圆头 -->
+  <rect x="106" y="206" width="28" height="100" rx="14" fill="#35D0BA"/>
+  <rect x="174" y="174" width="28" height="164" rx="14" fill="#35D0BA"/>
+  <rect x="242" y="142" width="28" height="228" rx="14" fill="#35D0BA"/>
+  <rect x="310" y="174" width="28" height="164" rx="14" fill="#35D0BA"/>
+  <rect x="378" y="206" width="28" height="100" rx="14" fill="#35D0BA"/>
+</svg>

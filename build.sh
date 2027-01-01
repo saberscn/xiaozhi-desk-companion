@@ -1,4 +1,4 @@
-AndroidProject='../../Android/StudioProjects/workdayAlarmClockAndroid'
+AndroidProject='android'
 
 cd `dirname $0`
 mkdir -p build

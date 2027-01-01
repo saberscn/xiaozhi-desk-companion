@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="screen_wake_clock_styles">
+        <item>经典</item>
+        <item>翻页</item>
+        <item>钟表</item>
+        <item>Material 绿荫</item>
+        <item>灵动数字</item>
+    </string-array>
+    <string-array name="screen_wake_clock_style_values">
+        <item>classic</item>
+        <item>flip</item>
+        <item>analog</item>
+        <item>material</item>
+        <item>dynamic</item>
+    </string-array>
+</resources>

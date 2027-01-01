@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="teal_200">#039BDF</color>
+    <color name="teal_700">#019BDF</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="colorPrimary">#429BDF</color>
+    <color name="clockProgressTrack">#33808080</color>
+    <color name="clockProgressFill">#FF808080</color>
+    <color name="playlist_row_text_normal">#FF000000</color>
+    <color name="playlist_row_text_current">#FF039BDF</color>
+    <color name="playlist_row_bg_current">#263498DB</color>
+    <color name="playlist_row_focus_stroke">#FF42A5F5</color>
+
+    <!-- 暗色优先配色：大面积使用近黑深蓝，青色作为强调色，避免长时间亮屏烧屏 -->
+    <color name="bg_page">#FF070C12</color>
+    <color name="bg_sheet">#F20B1220</color>
+    <color name="bg_card">#FF111C2B</color>
+    <color name="bg_card_alt">#FF162335</color>
+    <color name="accent_cyan">#FF35D0BA</color>
+    <color name="text_primary">#FFE6F1FF</color>
+    <color name="text_secondary">#FF8FA3BF</color>
+    <color name="divider_dark">#1FFFFFFF</color>
+</resources>

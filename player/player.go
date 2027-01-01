@@ -859,7 +859,7 @@ func PlayUrl(url string) {
 }
 
 func Stop() {
-	app.Send("ECHO 工作咩闹钟")
+	app.Send("ECHO 小智助手")
 	NowPlaying = ""
 	clearNowCover()
 	LoopMode = false

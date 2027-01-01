@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="时钟与显示">
+        <SwitchPreferenceCompat
+            android:key="clock"
+            android:summary="自动回到时钟、桌面模式相关行为"
+            android:title="时钟模式" />
+        <SwitchPreferenceCompat
+            android:key="desk_clock"
+            android:title="使用大屏时钟" />
+        <SwitchPreferenceCompat
+            android:key="auto_back_clock"
+            android:title="自动回到时钟" />
+        <SwitchPreferenceCompat
+            android:key="landscape"
+            android:title="锁定横屏" />
+        <SwitchPreferenceCompat
+            android:key="vertical"
+            android:title="强制竖屏布局" />
+        <SwitchPreferenceCompat
+            android:key="round"
+            android:title="强制圆屏布局" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="white"
+            android:summary="默认关闭保持暗色；开启后经典表盘使用亮色背景，长时间亮屏建议保持关闭"
+            android:title="亮色时钟主题" />
+        <Preference
+            android:key="screen_wake_entry"
+            android:persistent="false"
+            android:summary="表盘样式、长亮/夜间时段、静音超时、声音阈值、亮度"
+            android:title="屏幕与唤醒" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="小智与语音">
+        <Preference
+            android:key="xiaozhi_entry"
+            android:persistent="false"
+            android:summary="唤醒词、对话、打断阈值、音色与工具调用"
+            android:title="小智AI" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="exit_on_task_removed"
+            android:summary="关闭后划掉最近任务仍会保持语音唤醒常驻（麦克风持续占用）"
+            android:title="划掉任务时停止后台服务" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="声音与内容">
+        <Preference
+            android:key="playlist_entry"
+            android:persistent="false"
+            android:summary="播放队列、收藏、定时停止"
+            android:title="音乐与播放列表" />
+        <Preference
+            android:key="key_binding_entry"
+            android:persistent="false"
+            android:title="按键绑定" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="设备与连接">
+        <Preference
+            android:key="web_console_entry"
+            android:persistent="false"
+            android:summary="在局域网内用浏览器打开更多设置"
+            android:title="打开 Web 后台" />
+        <SwitchPreferenceCompat
+            android:key="computer_speaker"
+            android:title="作为电脑音箱/显示器" />
+        <Preference
+            android:key="womic_entry"
+            android:persistent="false"
+            android:title="WoMic麦克风" />
+        <SwitchPreferenceCompat
+            android:key="camera_server"
+            android:title="IP摄像头" />
+        <EditTextPreference
+            android:key="camera_password"
+            android:title="摄像头访问密码" />
+        <Preference
+            android:key="camera_auto_brightness_entry"
+            android:persistent="false"
+            android:title="摄像头自动亮度" />
+        <Preference
+            android:key="notification_forward_entry"
+            android:persistent="false"
+            android:title="通知转发" />
+        <EditTextPreference
+            android:key="todo_url"
+            android:title="待办接口URL" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="权限与系统">
+        <Preference
+            android:key="write_settings_entry"
+            android:persistent="false"
+            android:summary="让调节亮度全局生效"
+            android:title="授权修改系统设置" />
+        <Preference
+            android:key="device_admin_entry"
+            android:persistent="false"
+            android:title="授权熄屏权限" />
+        <Preference
+            android:key="accessibility_entry"
+            android:persistent="false"
+            android:summary="小智操作界面与系统按键需要"
+            android:title="辅助功能设置" />
+        <SwitchPreferenceCompat
+            android:key="ap"
+            android:title="开机开热点(辅助功能)" />
+        <SwitchPreferenceCompat
+            android:key="disable"
+            android:title="开机不启动" />
+        <SwitchPreferenceCompat
+            android:key="no_screen"
+            android:summary="无屏设备不进入时钟界面"
+            android:title="无屏设备模式" />
+        <SwitchPreferenceCompat
+            android:key="home_launcher_entry"
+            android:persistent="false"
+            android:title="作为桌面" />
+        <Preference
+            android:key="developer_options_entry"
+            android:persistent="false"
+            android:title="打开开发者选项" />
+        <Preference
+            android:key="android_settings_entry"
+            android:persistent="false"
+            android:title="打开安卓设置" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="关于、更新与诊断">
+        <Preference
+            android:key="tutorial_entry"
+            android:persistent="false"
+            android:summary="更多设置请访问Web后台"
+            android:title="查看使用教程" />
+        <Preference
+            android:key="check_update_entry"
+            android:persistent="false"
+            android:summary="检查新版本并更新"
+            android:title="检查更新" />
+        <Preference
+            android:key="console_entry"
+            android:persistent="false"
+            android:summary="设备状态、服务重启、诊断日志"
+            android:title="设备控制台" />
+        <Preference
+            android:key="stop_service_entry"
+            android:persistent="false"
+            android:summary="立即停止后台服务并释放麦克风，下次打开再启动"
+            android:title="立即停止后台服务" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -1,0 +1,159 @@
+# HANDOFF
+
+## 本轮（2027-01-01 第十七轮）摘要 — 双机协作同步（D-026）
+- 用户需求：从办公室电脑回到家继续任务；家里也要能自动安装调试 APK，并调试新到的 X08E 音箱。
+- 诊断现状：外层仓库 origin 是上游 `saberscn/xiaozhi-desk-companion`，`android/` 是嵌套独立仓库（origin 为 zanjie1999 上游），README 仍是上游原文；sherpa/onnx `.so`、唤醒模型 assets、`libWorkdayAlarmClock.so` 均未入库，家里 clone 后无法直接出包。
+- 已做（用户确认：私有仓库 + 合并单仓 + 二进制直接提交 + 写 HOME_SETUP）：
+  - 移除 `android/.git`（备份 `f:\【工作同步】\Agent\_backup\android-git-20270101`），Android 源码并入主仓库。
+  - `android/.gitignore` 调整：解禁 `libWorkdayAlarmClock.so`（入库），忽略 `voicewake/src/main/jniLibs`（与 app/libs 重复）、`replay_pid*.log`、`*.apk`。
+  - README 改写为「小智桌面助手（个人定制分支）」+ 定制清单 + 交接入口 + HOME_SETUP + 上游署名；上游说明保留。
+  - 新增 `docs/agent/HOME_SETUP.md`：环境自检、PowerShell 构建、真机自动安装规则（D-020）、手机/X08E adb 步骤、提交推送规范、FAQ。
+- 待办：本机推送后，家里 `git clone` + 按 HOME_SETUP 配工具链即可续接；家里仍需安装 JDK 11 / Gradle 7.2 / Android SDK 32 / adb。
+
+## 本轮（2027-01-01 第十六轮）摘要 — 五阶段 UI/交互重构落地 + 语音扩展（D-025）
+- 用户确认：五阶段全部实施，并补充两条长期原则：① 默认暗色、暗色为主（防 X08E 长时间亮屏老化发黄）；② 语音优先（App 内设置/页面与系统级操控尽量用语音+MCP，少触摸）。
+- 已完成：
+  1. 启动路由：新增 `LauncherActivity`（MAIN/LAUNCHER），默认直达全屏时钟（手机/大屏一致），`StartupAppHelper`/`MeUpdater` 同步；`MainActivity` 改为“设备控制台”（无 LAUNCHER 入口）。
+  2. 时钟页：去启动 Toast 群，底部极简提示“上滑打开控制中心”（可点）。
+  3. 底部控制中心：`view_control_center.xml`（暗色圆角底部面板：媒体卡片/4 快捷开关/快捷入口/显示与表盘/壁纸/返回），支持上滑、点击、遥控器 MENU；`DeskActivity` 也有底部控制中心（长按/MENU，`view_desk_control_center.xml`）。
+  4. 设备控制台：`activity_main.xml` + `MainActivity.kt` 重写为暗色状态仪表盘/操作/折叠诊断日志（最近 50 条）/折叠开发者选项；保留旧静态/回调接口。
+  5. 设置 6 组重组：时钟与显示 / 小智与语音 / 声音与内容 / 设备与连接（Web后台、电脑音箱/显示器、WoMic、IP摄像头、自动亮度、通知转发、待办URL）/ 权限与系统 / 关于更新与诊断；`SettingsFragment` 接线新入口。
+  6. 新增 `CalendarActivity` + `activity_calendar.xml`：月历（今日高亮/闹钟圆点）、下一闹钟、倒计时状态、闹钟列表、新建闹钟（每天/仅一次）、切换表盘、计时器入口。
+  7. 暗色主题：`values` 与 `values-night` 主题统一改为 MaterialComponents 暗色；新增暗色配色/卡片/开关/按钮 drawable。
+  8. 语音优先：MCP 新增 `self.ui.page`（打开页面）、`self.setting`（读写白名单设置）、`self.app.stop`（退出自身/root 关闭其他应用）；播放器说明补新闻/电台；`XiaozhiHost`/`XiaozhiAssistant`/`MeService` 已接线。
+- 构建：`assembleFullDebug` BUILD SUCCESSFUL（`android/app/release/app-full-debug.apk`）；adb devices 为空，**未自动安装/真机验证**。
+- 待办：重连手机安装后按 TODO.md 新增“UI/交互重构（D-025）”清单走查。
+
+## 上次握手（2027-01-01 第十四轮）摘要 — 移植多表盘（翻页/钟表/Material 绿荫）
+- 按用户确认完成表盘移植（D-024）：
+  - `ClockFaceStyle` 扩展为：经典、翻页、钟表、Material 绿荫、灵动数字；`arrays.xml` 同步。
+  - 新增 `clockface/VectorClockFace.kt`：翻页时钟（上下折页动画 + 秒牌 + 日期星期）、钟表（指针 + 刻度 + 数字）、Material 绿荫（配色卡片 + 大字时间）；统一顶部浮条显示小智字幕/歌词/临时消息，支持配色/分隔线/数字等专属选项。
+  - `ClockActivity` 支持 5 种表盘循环切换；时钟抽屉“时钟样式”与设置页下拉均可切换。
+  - README 增加对 `KoCleo/workdayAlarmClockAndroid-MaterialYou` 的署名致谢。
+- 构建：`assembleFullDebug` BUILD SUCCESSFUL（`android/app/release/app-full-debug.apk`）。
+- **手机 USB 未连接（adb devices 为空），未能自动安装/真机验证**；重连后可安装验证翻页/钟表/Material 绿荫及小智字幕显示。
+
+## 上一次（2027-01-01 第十三轮）摘要 — 排查翻页时钟/多表盘去向（未改代码）
+- 用户反馈找不到原作者代码里的上下翻页时钟和多种表盘。
+- 排查结论：不是被删。当前 Android 壳来自上游 `zanjie1999/workdayAlarmClockAndroid` master（tag 63.3/commit d6fe48a），上游本身只有两种表盘：`ClassicClockFace`（经典）、`DynamicClockFace`（灵动数字）；release 63.0 说明灵动数字是从 `KoCleo/workdayAlarmClockAndroid-MaterialYou` 移植。
+- 多种表盘 + 上下翻页在第三方分支 **`KoCleo/workdayAlarmClockAndroid-MaterialYou`**：`ClockStyle` 含 DYNAMIC 灵动数字 / FOREST Material 绿荫 / DESK 大屏四宫格 / FLIP 翻页 / ANALOG 钟表；核心文件 `FaceClockActivity.kt`、`FaceClockView.kt`、`FaceOptions.kt`、`ClockStyle.kt`、`ClockStyleSettingsActivity.kt`、`ClockTicker.kt`、`ClockLyricView.kt`、`ClockPlayerOverlay.kt`、`GlassBackdrop.kt`、`SongCover` 等；其最新提交已修复“灵动数字、翻页、钟表等表盘不显示小智回复文字/歌词关闭后不显示对话字幕”的问题。
+- 待用户确认移植方案：推荐把 MaterialYou 表盘（至少 FLIP 翻页、ANALOG 钟表、FOREST 绿荫）移植进当前 `clockface/` 架构并接入现有小智字幕/歌词/播放控制；许可证为同类“咩License”，个人使用但需保留上游署名（作者 KoCleo 及原项目），不商用。
+
+## 上一次（2026-12-31 第十二轮）摘要 — 修复退出后麦克风占用
+- 用户反馈：打开 App 后退出/清后台，麦克风仍被系统占用，只能重启。
+- 排查结论：`MeService` 前台常驻服务 + 语音唤醒待机采集持续开麦是原因；服务未实现 `onTaskRemoved`，划掉最近任务不会停服务；主动“退出”菜单路径本身会正确释放。
+- 实现（D-023）：
+  - 新增设置 `exit_on_task_removed`（默认开）：`MeService.onTaskRemoved()` 在非播放/非闹钟/非小智会话时 `cancelNextWakeOnDestroy=true` + `stopSelf()`，触发完整释放链路（WomicMicServer、XiaozhiAssistant.shutdown、cameraHttpServer、ScreenWakeEngine 独立采集、System.exit）。
+  - 设置 → 小智助手 新增“立即停止后台服务”手动入口。
+- 构建：`assembleFullDebug` BUILD SUCCESSFUL。
+- **手机 USB 已断开（adb devices 为空），未能自动安装**；请重连后我再安装，或手动安装 `android/app/release/app-full-debug.apk`。
+- 说明：按 Home 键任务仍在时服务继续常驻（语音唤醒需要），彻底停止请划掉最近任务或用“立即停止后台服务”。
+
+## 上一次（2026-12-31 第十一轮）摘要 — 阶段 4 方案讨论（未动手）
+- 用户提出阶段 4 设想：语音备忘录/记事与查询、新闻/电台流媒体预设、汽水音乐播放；要求先给产品与架构设计，暂不改代码。
+- 已确认技术事实：唤醒词为本地 sherpa KWS；唤醒后音频送小智官方服务器做 ASR/LLM/TTS；设备侧已支持 MCP（tools/list、tools/call），已有 self.player.command / self.countdown.remind / self.app.* 等工具，可新增本地备忘录/电台工具，无需自建大模型服务器。
+- 建议方案（待用户确认）：生活助手技能注册表 + 本地 MemoStore（SQLite）与 StationStore；MCP 工具 self.memo.add/search/list/update/delete、self.radio.list/play/stop；设置下新增“生活助手/备忘录/电台管理”页面；汽水音乐不做非公开 API 抓取，优先评估媒体会话/辅助功能控制已打开的汽水音乐或通用歌单源（本地/直链/自建服务），后续单独立项。
+- 尚未写代码、尚未更新 DECISIONS（等用户拍板方案）。
+
+## 上一次（2026-12-31 第十轮）摘要 — 说话打断阈值可调
+- 用户反馈小智播报时被打断，日志 `rms=2 阈值=300 峰值=737`，找不到设置项。
+- 排查：打断阈值是上游硬编码 300 RMS，与本次屏幕/环境监听设置无关；手机播报回声残留峰值 737 超过 300 导致误触发（用户已开说话打断+麦克风降噪）。
+- 实现（D-022）：新增 `xiaozhi_interrupt_threshold` 设置（100~3000，默认 300），`XiaozhiConfig`/`XiaozhiAssistant` 热更新使用；`settings_xiaozhi.xml` 麦克风分类新增“说话打断阈值（RMS）”滑条；日志显示实际阈值。
+- 构建/安装：`assembleFullDebug` 成功，自动安装成功（`lastUpdateTime=2026-12-31 17:26:50`）。
+- 建议用户：阈值先调到 800~1200 试（高于回声峰值 737），或临时关闭“说话打断”确认播报正常。
+
+## 上一次（2026-12-31 第九轮）摘要 — 阶段 3 收尾完成
+- 真机确认：用户反馈“1 分钟熄屏，喊话小智屏幕亮起来”已生效。
+- 补完阶段 3 剩余项并自动安装：
+  - 新增 `AmbientSoundMonitor.kt`：待机唤醒未运行时的独立低功耗 AudioRecord 环境采集兜底（16k/单声道/20ms 帧，RMS dBFS，超阈值通知引擎；失败 10 秒重试）。
+  - 新增 `xiaozhi/XiaozhiBridge.kt`：统一麦克风仲裁（小智待机/会话、`/aac` 借用、WO Mic 兜底、独立环境采集的让出/恢复策略）。
+  - `XiaozhiAssistant.startIdleListening()/startCapture()` 开麦前调用 `XiaozhiBridge.notifyXiaozhiMicWillStart()`；`ScreenWakeEngine` 注册 listener 即时停独立采集；`WomicMicServer.isFallbackMicActive()` 提供占用查询。
+  - `ScreenWakeEngine` 按配置与占用情况自动启动/停止独立采集。
+  - `assembleFullDebug` 成功；按 D-020 自动安装到 MEIZU_21 成功（`lastUpdateTime=2026-12-31 17:12:02`）。
+- 阶段 3 视为完成；待补充验证“关闭语音唤醒时的独立采集兜底”、阈值灵敏度与功耗。
+
+## 上一次（2026-12-31 第八轮）摘要 — 自动安装到手机
+- 用户授权：以后 Debug APK 编译成功后自动安装到已连接手机（D-020）。
+- 执行：安装最新 Debug APK（含 D-018 静音计时修复 + D-019 环境声音检测）；首次 `INSTALL_FAILED_USER_RESTRICTED`（锁屏状态），`adb shell input keyevent KEYCODE_WAKEUP` 点亮屏幕后重试 `Success`，`lastUpdateTime=2026-12-31 17:05:38`。
+- 设备当前版本：versionCode 204 / versionName 63.3；仅剩主程序 `com.zyyme.workdayalarmclock`。
+
+## 上一次（2026-12-31 第七轮）摘要 — 环境声音检测接入（阶段 3 部分）
+- 用户反馈设置 1 分钟静音超时、阈值 -10 仍无法按时息屏，并询问能否用关闭麦克风的方式模拟无声。确认：上一版只有状态机没有真实音频检测；已实现基于待机唤醒采集的环境声音检测并打通静音超时。
+- 变更：
+  - 新增 `xiaozhi/AmbientSoundDetector.kt`（16k PCM 的 RMS→dBFS，1 秒刷新配置、500ms 限流）。
+  - `XiaozhiAssistant` 待机采集 `onPcm` 中并行送检测器；新增 `idleListeningActive` / `isIdleListeningActive()`。
+  - `XiaozhiHost` 增加 `onAmbientSound(levelDb)` 默认方法；`MeService` 实现并调用 `notifySoundActivity()`。
+  - `ScreenWakeEngine`：只有 `enable_mic_monitor && 待机监听运行` 才计时；监听启动/亮屏时重置静音计时；超过阈值声音刷新计时并保持 `SOUND_WAKE`；静音达到超时后若最终为 `SCREEN_OFF` 且屏幕亮着则锁屏一次。
+  - Debug APK 重新编译成功（`android/app/release/app-full-debug.apk`），**未自动安装**。
+- 已知限制：环境监听目前依赖“语音唤醒待机监听”在运行；关闭语音唤醒则无采集、静音超时不会触发（后续加独立采集兜底）。
+- 模拟无声方法：Android 12+ 麦克风隐私开关，或 `adb shell cmd appops set com.zyyme.workdayalarmclock RECORD_AUDIO ignore`（测试后 `allow` 恢复）。
+
+## 上一次（2026-12-31 第六轮）摘要 — 真机排查并修复静音超时误锁屏
+- 通过 adb 检查用户手机（MEIZU_21，Android 16）：确认应用已装、MeService 前台运行、设备管理员已激活；配置 `enable_mic_monitor=true`、`silence_timeout_minutes=1`、`always_on_ranges=19:35-23:30`、`sound_threshold_db=-10`。
+- 结论：当前“静音超时”确实不对。旧逻辑把引擎启动时刻当作“刚被声音唤醒”，于是服务启动后无条件常亮到超时再强制锁屏一次，与真实声音无关；且阶段 3 音频采集未接入，无法被声音重新触发。
+- 修复（D-018）：
+  - `ScreenWakeEngine` 新增 `soundWakeActive`；只有调用 `MeService.notifySoundActivity()` 后才进入 SOUND_WAKE 并计算静音超时；静音到期结束周期，若最终状态为 SCREEN_OFF 执行一次锁屏；关闭环境监听清除标记。
+  - 引擎日志同时写 logcat（tag `workdayAlarmClock`）。
+  - 重新构建 Debug：`android/app/release/app-full-debug.apk`，BUILD SUCCESSFUL；**遵守规则未自动安装到手机**，请手动重装验证。
+- 设备侧干扰项：手机上还有 `com.ko.workdayalarmclock`（旧版本，label“工作咩”，versionCode 209，自己的 MeService 在跑并持有 wake lock）与旧插件 `com.zyyme.workdayalarmclock.voicewake`（现引擎已内置，不再需要）。两者均已应用户要求通过 adb 卸载：`pm list packages` 复查仅剩主程序 `com.zyyme.workdayalarmclock`（label“小智桌面助手”）。
+- 说明：修复后，在阶段 3 环境声音采集接入前，静音超时不会自动触发（因为没有真实声音事件）；这是预期，需完成阶段 3 才会“有声音亮屏→静音超时熄屏”。
+
+## 上一次（2026-12-31 第五轮）摘要 — 时段选择器 + 阶段 2
+1. 按反馈把“长亮显示时钟时段/夜间强制熄屏时段”从文本填写改为时间选择器：点击条目 → 选择开始时间 → 选择结束时间（24 小时制），开始时间对话框带“清除”，跨零点显示“（次日）”；存储格式仍为 `HH:mm-HH:mm`（D-016）。
+2. 阶段 2 实现 `ScreenWakeEngine.kt` 并接入 `MeService`：
+   - 每秒评估状态机：`NIGHT_OFF > XIAOZHI_ACTIVE > ALWAYS_ON_CLOCK > SOUND_WAKE > SCREEN_OFF`。
+   - 夜间/长亮按 `ScreenWakeConfigStore` 时段；小智会话由 `XiaozhiAssistant.isSessionActive()` 判定（受 `enable_xiaozhi_always_on` 开关控制）；声音状态依据 `enable_mic_monitor` 与 `lastSoundAtMs`，由 `MeService.notifySoundActivity()` 刷新（阶段 3 接入音频检测）。
+   - 动作：亮屏/常亮用 `SCREEN_BRIGHT_WAKE_LOCK|ACQUIRE_CAUSES_WAKEUP`；亮度写窗口属性并在有权限时写系统亮度；夜间熄屏与静音超时用设备管理员 `lockNow()`；长亮进入时若无时钟前台则启动时钟。
+   - 默认配置下不主动熄屏，保留原有系统超时/环境光/摄像头亮度行为。
+   - `ScreenWakeFragment` 时段/恢复默认后调用 `MeService.refreshScreenWakeEngine()`。
+- 验证：`assembleFullDebug` BUILD SUCCESSFUL（约 2 分钟）；**未真机验证**。
+- 注意：夜间熄屏/静音超时依赖已激活的设备管理员；未激活时只写日志不锁屏。SOUND_WAKE 的实际声音采集还没接入（阶段 3）。
+
+## 上一次（2026-12-31 第四轮）摘要 — 阶段 1 完成
+- 用户确认图标/Web 页无误，开始阶段 1。
+- 交付：
+  - 新增 `ScreenWakeConfig.kt`：`ScreenWakeConfig`、`TimeRange`（支持跨零点）、`ScreenWakeConfigStore`（load/parseRanges/validateRanges/formatRanges/resetDefaults/parseClock；默认值：长亮/夜间为空、静音超时 30 分钟、声音阈值 -40 dBFS、亮屏亮度 200、时钟亮度 128、环境监听关、小智常驻开、时钟样式 classic）。
+  - `MeSettings` 新增键并维护 BOOLEAN/INT/STRING 类型表（`setRaw/getRaw/removeRaw` 可用）：`always_on_ranges`、`night_off_ranges`、`silence_timeout_minutes`、`sound_threshold_db`、`wake_brightness`、`clock_brightness`、`enable_mic_monitor`、`enable_xiaozhi_always_on`；`clock_style` 复用已有键。
+  - 设置页：`settings_root.xml` 时钟设置分类新增“屏幕与唤醒” → `ScreenWakeFragment` + `settings_screen_wake.xml` + `values/arrays.xml`；包含时段文本校验与格式化、静音超时/声音阈值/亮度 SeekBar、时钟样式 ListPreference、“恢复默认”确认弹窗。
+- 验证：`assembleFullDebug` BUILD SUCCESSFUL；**未真机点验设置页读写与恢复默认**，请安装新 Debug APK 在“设置 → 时钟设置 → 屏幕与唤醒”验证。
+- 说明：本阶段只做配置与设置页，规则尚未生效（状态机/亮熄屏在阶段 2，环境监听与麦克风共存于阶段 3）。
+
+## 上一次（2026-12-31 第三轮）摘要
+用户已安装上一轮 Debug APK 到手机实测：应用名称正确、内置语音唤醒与 AI 降噪正常（与原分支一致）。本轮按反馈修改两处，并重新梳理后续阶段：
+1. **图标改为 `logo.svg`**：
+   - Android 自适应图标背景 `drawable/ic_launcher_background.xml` → `#1E2A44`；前景 `drawable-v24/ic_launcher_foreground.xml` → 五根 `#35D0BA` 圆头声波竖条（按 logo.svg 比例换算到 108 视口）。
+   - 旧式 `mipmap-xhdpi/ic_launcher.webp`、`ic_launcher_round.webp` 与 `voicewake` 模块图标按 logo 重绘。
+2. **Web 配置页与残留品牌清理**：
+   - `router/static/favicon.ico` 用 logo 重新生成（16~256 多尺寸）；`router/static/index.html` 的 `<title>` 与主标题改为“小智助手”；`style.css` 注释同步。
+   - Android 残留“咩”品牌：`咩应用列表/咩播放列表/咩Web浏览器`、`咩咩` 副标题/通知/媒体默认艺术家、`咩IP摄像头` 标题、`启动咩Moonlight失败` 日志；Go 启动日志改为“小智助手”。
+   - 保留 `LICENSE`、`uninstall_tip` 内许可证/署名声明与上游仓库地址。
+3. **澄清阶段 B**：阶段 B 不是配置小智 AI 大模型/服务器（小智官方服务器与激活沿用现有“小智AI”设置页，不动）；而是“屏幕与唤醒”的本地配置模型 + 原生设置页。已按此重新编排后续阶段（见 TODO.md）。
+
+## 本次改动文件
+- Go 仓库：`router/static/index.html`、`router/static/style.css`、`router/static/favicon.ico`、`workdayAlarmClock.go`；`docs/agent/` 四份交接文件。
+- Android 壳（`android/`）：`app/src/main/res/drawable/ic_launcher_background.xml`、`drawable-v24/ic_launcher_foreground.xml`、`mipmap-xhdpi/*.webp`；`app/src/main/res/layout/activity_main.xml`、`app/src/main/AndroidManifest.xml`；`CameraHttpServer.kt`、`MainActivity.kt`、`MeMediaPlaybackManager.kt`、`MeService.kt`；`voicewake/src/main/res/mipmap-xhdpi/*.webp`。
+- 构建产物（未入库）：`android/app/release/app-full-debug.apk`（约 50MB）、`app-full-release-unsigned.apk`（约 44MB，未签名）。
+
+## 验证结果
+- Go so 重新交叉编译（linux/arm、linux/386、android/arm64），旧字符串残留 0；Debug/Release APK 均 BUILD SUCCESSFUL。
+- `aapt2 dump badging`：`application-label:'小智桌面助手'`，icon 为 `res/mipmap-anydpi-v26/ic_launcher.xml`。
+- 未在真机验证本轮新图标与 Web favicon（请重新安装 Debug APK 确认）。
+
+## 重新整理后的下一步任务
+1. **阶段 1（原 B）配置模型 + 设置页**：`MeSettings` 增加屏幕/唤醒字段（长亮时段、夜间熄屏时段、静音超时默认 30 分钟、声音阈值、唤醒/时钟亮度、环境监听开关、小智常驻开关、时钟样式）+ 默认值；设置新增“屏幕与唤醒”页与“恢复默认”；遥控器可操作；不改小智AI页。
+2. **阶段 2（原 C）状态机与亮熄屏引擎**：`nightOff > xiaozhiActive > alwaysOnClock > soundWake > screenOff`，接入 `MeService`、`ClockActivity`/`DeskActivity`，复用 `ScreenTimer`/亮度控制。
+3. **阶段 3（原 D）环境声音监听与麦克风共存**：AudioRecord 低功耗采样，阈值亮屏、静音超时关屏；与内置唤醒引擎、小智对话采集统一协调，实现 `XiaozhiBridge` 冲突策略。
+4. **阶段 4（原目标 4）生活助手扩展入口**：命令路由/Intent/Webhook/技能桥接（记账、记事、汽水音乐收藏、听新闻、打开音箱 App 等），README 说明。
+5. **阶段 5（原 E）跨设备适配与收尾**：`DeviceCapability`、权限与降级引导、电视遥控器焦点、无麦克风/无触摸降级、X08E/手机/平板/电视验证清单、README 更新。
+
+## 遗留 / 待用户确认
+1. 请重新安装 Debug APK 确认新图标与 Web 配置页效果。
+2. Release 签名方案；`android/` 嵌套仓库提交/子模块策略。
+3. `uninstall_tip` 与 `LICENSE` 保留许可证/署名；如需调整 `uninstall_tip` 文案请确认。
+4. 旧插件下载代码（`MeUpdater.installPlugin` 等）已不再触发，可在后续清理。
+
+## 下一步建议
+1. 安装最新 Debug APK（`android/app/release/app-full-debug.apk`）验证：
+   - “设置 → 时钟设置 → 屏幕与唤醒”时段时间选择器、清除、跨零点、恢复默认；
+   - 长亮时段/夜间时段亮熄屏、小智对话期间保持亮屏、静音超时熄屏（需设备管理员权限）。
+2. 确认后进入**阶段 3（环境声音监听与麦克风共存）**：先梳理 `MeService` 中小智采集/唤醒音频链路与现有 AudioRecord 使用，设计统一采集或让出策略，再实现低功耗环境采样、阈值检测并调用 `MeService.notifySoundActivity()`，并补齐 `XiaozhiBridge` 冲突策略。

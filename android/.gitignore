@@ -1,0 +1,28 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+app/release
+app/full
+app/nolauncher
+app/x86
+app/arm7
+.workbuddy
+voicewake/release
+replay_pid*.log
+*.apk
+*.aab
+# 语音唤醒模块的 so 与 app/libs 下重复（约 90MB），不入库；
+# 若要单独构建 :voicewake 模块，从 app/libs 对应架构目录复制即可。
+voicewake/src/main/jniLibs/

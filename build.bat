@@ -1,6 +1,7 @@
 @echo off
 
-set AndroidProject=D:\AndroidProject\workdayAlarmClockAndroid
+cd /d "%~dp0"
+set AndroidProject=android
 
 rd /s /q build
 mkdir build

@@ -1,4 +1,36 @@
-# 工作咩闹钟  
+# 小智桌面助手（个人定制分支）
+
+面向「小智桌面助手」的个人定制仓库：把上游「工作咩闹钟」的 Go 服务端 + Android 壳，改造成可长期摆在家里的**桌面时钟 / 语音助手终端**，主要跑在手机、小智音箱（如红米 X08E）与电视/电视盒子上。
+
+> 上游来源：[saberscn/xiaozhi-desk-companion](https://github.com/saberscn/xiaozhi-desk-companion)（Go 服务端）、[zanjie1999/workdayAlarmClockAndroid](https://github.com/zanjie1999/workdayAlarmClockAndroid)（Android 壳）、[zanjie1999/workdayAlarmClock](https://github.com/zanjie1999/workdayAlarmClock)（原项目）。许可证与上游署名全部保留，仅限个人学习/研究/非营利使用。
+
+## 本分支做了什么
+
+- **开机直达全屏时钟**：`LauncherActivity` 默认进时钟（手机/音箱/电视一致），不再先展示调试日志页；原调试页重构为暗色的「设备控制台」。
+- **底部控制中心**：时钟页上滑或按遥控器菜单键弹出，含媒体卡片（上一首/播放/下一首/进度）、快捷开关（小智对话/屏幕常亮/夜间主题/计时器）与入口（表盘与日历、播放列表、设置中心、设备控制台）。
+- **多表盘**：经典、翻页（上下折页动画）、钟表（指针）、Material 绿荫、灵动数字共 5 种，均支持歌词与小智字幕。
+- **表盘与日历页**：月历（今日高亮/闹钟标记）、下一闹钟、倒计时、闹钟列表与快速新建闹钟。
+- **暗色优先**：默认深色主题、大面积近黑背景，避免音箱屏幕长时间亮屏老化发黄；亮色仅作可选项。
+- **语音优先**：通过小智语音 + MCP 工具完成 App 内操作与系统级动作，减少触摸依赖：
+  - `self.ui.page`：打开时钟/控制中心/日历/设置/控制台/播放列表/应用列表/Web 后台；
+  - `self.setting`：语音读写表盘样式、24 小时制、屏幕常亮、亮/暗主题、唤醒阈值等设置；
+  - `self.app.stop`：退出本应用或（有 root 时）彻底关闭其他应用；
+  - `self.player.command`：播放/搜索音乐、新闻、电台，闹钟增删查等。
+- **屏幕与唤醒**：状态机 `nightOff > xiaozhiActive > alwaysOnClock > soundWake > screenOff`，环境声音监听与静音超时熄屏，与小智麦克风共存。
+- **内置语音唤醒与降噪**：sherpa-onnx 唤醒词 + GTCRN 降噪已内置到主 APK，不再依赖外部插件。
+
+## 从这里开始（开发/交接）
+
+- 交接文档（**动工前先读**）：[docs/agent/PROJECT_STATE.md](docs/agent/PROJECT_STATE.md)、[docs/agent/DECISIONS.md](docs/agent/DECISIONS.md)、[docs/agent/TODO.md](docs/agent/TODO.md)、[docs/agent/HANDOFF.md](docs/agent/HANDOFF.md)
+- 换电脑/在家续接：见 [docs/agent/HOME_SETUP.md](docs/agent/HOME_SETUP.md)（环境自检、构建、真机自动安装、X08E 连接）
+- 构建产物：`android/app/release/app-full-debug.apk`
+
+---
+
+以下为上游 README 原文（功能、歌单/歌曲 ID、安装、指令、HTTP 接口等说明仍然适用）。
+
+## 上游说明：工作咩闹钟
+
 社畜的一天从美好的音乐开始  
 
 <img width="240" height="240" src="https://github.com/user-attachments/assets/de4e9f0b-16ed-4e68-a8eb-b9f039b12f64" />
@@ -894,6 +926,10 @@ rest_command:
 | `startUnix` / `stopUnix` | int | 开始播放的时间戳 / 定时停止的时间戳 |
 | `version` / `isApp` | string / bool | 版本号 / 是否跑在 Android 壳里 |
 
+
+### 表盘来源与致谢
+
+翻页时钟、钟表（指针）及 Material 绿荫表盘的绘制思路参考并改编自 [KoCleo/workdayAlarmClockAndroid-MaterialYou](https://github.com/KoCleo/workdayAlarmClockAndroid-MaterialYou)（其表盘实现同样遵循咩License，禁止商用）；本项目按自身 `ClockFace` 接口重写并接入歌词与小智字幕，保留原作者署名与上游项目版权声明。
 
 ### 协议 咩License
 使用此项目视为您已阅读并同意遵守 [此LICENSE](https://github.com/zanjie1999/LICENSE)   

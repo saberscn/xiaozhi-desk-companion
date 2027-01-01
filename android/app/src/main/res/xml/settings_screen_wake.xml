@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="环境监听与常驻">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="enable_mic_monitor"
+            android:summary="非长亮时段监听环境声音，有声音亮屏；持续静音达到超时后熄屏"
+            android:title="环境声音监听" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="enable_xiaozhi_always_on"
+            android:summary="小智语音唤醒/对话始终可用，优先级高于时钟与声音规则"
+            android:title="小智后台常驻" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="显示时段">
+        <Preference
+            android:key="always_on_ranges_entry"
+            android:persistent="false"
+            android:summary="点击选择开始/结束时间，未设置则不启用"
+            android:title="长亮显示时钟时段" />
+        <Preference
+            android:key="night_off_ranges_entry"
+            android:persistent="false"
+            android:summary="点击选择开始/结束时间，未设置则不启用"
+            android:title="夜间强制熄屏时段" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="声音监听">
+        <SeekBarPreference
+            android:defaultValue="30"
+            android:key="silence_timeout_minutes"
+            android:title="静音超时（分钟）"
+            android:max="240"
+            app:min="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+        <SeekBarPreference
+            android:defaultValue="-40"
+            android:key="sound_threshold_db"
+            android:summary="单位 dBFS，越接近 0 越不灵敏（-60 ~ 0）"
+            android:title="声音阈值（dB）"
+            android:max="0"
+            app:min="-60"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="亮度">
+        <SeekBarPreference
+            android:defaultValue="200"
+            android:key="wake_brightness"
+            android:title="亮屏亮度（0-255）"
+            android:max="255"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+        <SeekBarPreference
+            android:defaultValue="128"
+            android:key="clock_brightness"
+            android:title="时钟亮度（0-255）"
+            android:max="255"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="时钟样式">
+        <ListPreference
+            android:defaultValue="classic"
+            android:entries="@array/screen_wake_clock_styles"
+            android:entryValues="@array/screen_wake_clock_style_values"
+            android:key="clock_style"
+            android:title="时钟表盘样式" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="操作">
+        <Preference
+            android:key="screen_wake_reset"
+            android:persistent="false"
+            android:summary="清空本页所有配置，回到默认值"
+            android:title="恢复默认" />
+    </PreferenceCategory>
+</PreferenceScreen>
