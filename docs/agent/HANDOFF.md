@@ -1,5 +1,12 @@
 # HANDOFF
 
+## 本轮（2027-01-01 第二十四轮）摘要 — 飞利浦电视麦克风硬件核查（有麦，且已被本 App 占用录音）
+- 疑问：用户觉得这台飞利浦显示器没有麦克风。
+- 核查结论：**有内置麦克风**（Hisilicon HISI-AIAO 声卡，音频策略里有 `AUDIO_DEVICE_IN_BUILTIN_MIC`（address=bottom）与 `AUDIO_DEVICE_IN_BACK_MIC` 两个输入设备；`AudioFlinger` 里 `AudioIn_2E` 正以 16 kHz/单声道 active，记录到 `1 Tracks of which 1 are active`，`Active Client` 的 pid 正是本 App（3033），输入设备从 BACK_MIC 切到 BUILTIN_MIC）。
+- 干扰项：`pm list features` 里**没有** `android.hardware.microphone`，厂商未声明该 feature，容易误判为“无麦”；实际 AudioRecord 可用，`RECORD_AUDIO` 已授权。
+- 机器上另有电视自带语音服务在跑：`com.aispeech.tvui`（思必驰 AIUI，`RECORDER_MODE=external`）、`com.bestv.voiceAssist`；若后续唤醒词不灵，优先怀疑它们与 App 抢麦。
+- 下一步：小智尚未激活，激活后直接对这机器喊唤醒词验证采集链路；若不响应再排查抢麦/增益。
+
 ## 本轮（2027-01-01 第二十三轮）摘要 — 飞利浦电视安装 + 遥控器焦点走查修复（D-033）
 - 设备：飞利浦智能显示器（TPV V560V2_CPDP1_0_5900，Android 9 / API 28 / 1920×1080 / armeabi-v7a），无线 ADB `192.168.1.58:5555`；非触摸，只用遥控器（MENU 开控制中心，方向键移焦点）。
 - 安装：`pm install -r` 成功（versionName 63.3，armeabi-v7a），启动进 `DeskActivity`（该机 1920×1080 横屏，首启被默认判定为大屏桌面），AndroidRuntime 无异常。
