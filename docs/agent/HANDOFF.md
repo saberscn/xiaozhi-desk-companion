@@ -8,6 +8,7 @@
   3. **该机麦克风恒静音**：修复后采集正常出帧，但 `logcat -s XZMic` 电平恒为 -120 dBFS（全 0）；停掉 `com.aispeech.tvui` / `com.bestv.voiceAssist`、换 VOICE_COMMUNICATION 音源都一样。结论：无第三方可用内置麦（电视语音走 `RECORDER_MODE=external` 的遥控器/远场通道），需外接 USB 麦或 WO Mic。
 - 新增诊断：`logcat -s XZMic` 看待机麦电平；`logView` 连续 10s 静音会提示“可能没有可用麦克风”。
 - 现场：电视已装最新 Debug APK；`xiaozhi_voicewake` 已开，其余开关还原。待用户决定接 USB 麦还是手机 WO Mic。
+- **2027-01-01 收尾：按用户要求停止电视测试** —— 已 `adb disconnect 192.168.1.58:5555`，临时打开的 `xiaozhi_voicewake` 已还原为 false（保持用户原状态）；电视上仍留有最新 Debug APK，后续需要再连。测试重心回到**华为平板（DBY-W09）与红米 X08E 触屏音箱**：平板已推送最新 APK，但锁屏导致 `pm install` 卡住（需解锁后重装）；X08E 当前未连接。
 
 ## 本轮（2027-01-01 第二十四轮）摘要 — 飞利浦电视麦克风硬件核查（有麦，且已被本 App 占用录音）
 - 疑问：用户觉得这台飞利浦显示器没有麦克风。
