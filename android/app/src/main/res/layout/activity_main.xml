@@ -178,7 +178,7 @@
             android:gravity="center_vertical"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
-            android:text="表盘与日历"
+            android:text="闹钟与日历"
             android:textColor="@color/text_primary"
             android:textSize="15sp" />
 

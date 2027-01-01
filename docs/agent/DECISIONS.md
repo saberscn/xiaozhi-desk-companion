@@ -293,3 +293,17 @@
 - 踩坑：鸿蒙平板**锁屏时 `adb install` / `pm install` 会一直卡住**，需先解锁亮屏；`adb install` 流式安装在该机不稳定，改用 `adb push` + `adb shell pm install -r`（44MB/s，稳定）。
 - 未做/保留：`github.com/zanjie1999/httpme` 仍是 Go 依赖（HTTP 客户端库），属于代码依赖不是 UI 印记；`docs/agent/` 内部交接文档保留历史上游描述以便追溯；Release 签名与“发 Release 让更新可用”仍在 TODO。
 - 影响文件：`conf/conf.go`、`router/router.go`、`router/static/{index,alarm,playlist}.html`、`player/player.go`、`README.md`、`android/README.md`、`android/app/src/main/res/{values/strings.xml,xml/settings_root.xml,layout/activity_calendar.xml}`、`android/app/src/main/java/com/zyyme/workdayalarmclock/{CalendarActivity,ClockActivity,settings/SettingsFragment}.kt`、三份 `libWorkdayAlarmClock.so`。
+
+## D-031 大屏时钟补设置入口 + 控制中心去掉快捷操作区 + 命名修正
+- 日期：2027-01-01
+- 用户反馈：① 大屏时钟（`DeskActivity`）没有任何可见入口进设置，只能靠双击/长按，算遗漏 bug；② 全屏时钟默认壁纸是卡通/照片，问是否写死、能否更换；③ 控制中心「表盘与日历」里其实只有闹钟和日历，名字不符；④ 控制中心顶部堆了一排历史快捷操作，层级混乱，先去掉。
+- 决策与实现：
+  1. `activity_desk.xml` 底部新增 `desk_cc_handle`（“上滑打开控制中心”，`#66FFFFFF`、12sp），`DeskActivity` 里点按打开控制中心、上滑（`onFling` dy<-40）也打开；同时给中间触发区 `menuGestureDetector` 补了上滑打开控制中心，手势与时钟页一致。
+  2. 控制中心精简：
+     - 时钟页 `view_control_center.xml` 删掉「快捷入口」整块（闹钟与日历 / 音乐与播放列表 / 生活助手 / 设备控制台 / 应用列表），只在最底部保留一个「设置中心」行（副标题“闹钟 · 语音 · 设备 ›”），鼠标/遥控器仍能进设置。
+     - 大屏时钟 `view_desk_control_center.xml` 删掉「闹钟与日历 / 音乐与播放列表 / 设备控制台」，保留「布局与样式」「设置中心」。
+     - `ClockActivity` 同步删除对应 `findViewById`/点击监听与 `tv_cc_clock_style` 刷新（label 已随行删除），去掉不再使用的 `AppListActivity` 导入。
+  3. 命名：`表盘与日历` → `闹钟与日历`（`activity_calendar.xml`、`activity_main.xml`、`view_desk_control_center.xml`、`AndroidManifest` 的 activity label、`MeService` 的入口 label、`XiaozhiMcp` 的 page 说明、`CalendarActivity` 注释）。
+  4. 默认壁纸：确认**是写死的资源** `android/app/src/main/res/drawable-nodpi/desk.jpg`（527KB），加载顺序为：`/sdcard/zyymeWallpaper` 轮换图 → `filesDir/desk.mp4|desk.jpg` 手动设置 → `R.drawable.desk` 兜底。用户提供新图后直接替换该文件即可，无需改代码。
+- 验证（平板）：大屏时钟底部出现提示条，点按能打开控制中心；控制中心只剩媒体卡片 + 四个开关 + 「布局与样式」「设置中心」；时钟页控制中心不再有快捷入口，底部有「设置中心」；时钟页/大屏页表盘与手势正常。
+- 影响文件：`android/app/src/main/res/layout/{activity_desk,view_control_center,view_desk_control_center,activity_calendar,activity_main}.xml`、`AndroidManifest.xml`、`MeService.kt`、`xiaozhi/XiaozhiMcp.kt`、`ClockActivity.kt`、`DeskActivity.kt`、`CalendarActivity.kt`。

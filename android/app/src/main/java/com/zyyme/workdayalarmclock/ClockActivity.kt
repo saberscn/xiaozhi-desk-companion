@@ -54,7 +54,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.zyyme.workdayalarmclock.applist.AppListActivity
 import com.zyyme.workdayalarmclock.camera.AmbientBrightnessController
 import com.zyyme.workdayalarmclock.camera.FramebufferBitmapReaper
 import com.zyyme.workdayalarmclock.camera.FramebufferFrameRenderer
@@ -956,12 +955,6 @@ class ClockActivity : AppCompatActivity() {
             rows.add(findViewById(R.id.btn_cc_prev))
             rows.add(findViewById(R.id.btn_cc_play))
             rows.add(findViewById(R.id.btn_cc_next))
-            rows.add(findViewById(R.id.row_cc_calendar))
-            rows.add(findViewById(R.id.row_cc_playlist))
-            rows.add(findViewById(R.id.row_cc_assistant))
-            rows.add(findViewById(R.id.row_cc_settings))
-            rows.add(findViewById(R.id.row_cc_console))
-            rows.add(findViewById(R.id.row_applist))
             rows.add(findViewById(R.id.row_clock_style))
             rows.addAll(faceOptionRows)
             rows.add(findViewById(R.id.row_lyrics))
@@ -1246,12 +1239,6 @@ class ClockActivity : AppCompatActivity() {
             closeClockDrawer()
             leaveClock()
         }
-        findViewById<View>(R.id.row_applist).setOnClickListener {
-            closeClockDrawer()
-            startActivity(Intent(this, AppListActivity::class.java).apply {
-                putExtra(HomeLauncherActivity.EXTRA_RETURN_PACKAGE, returnPackage)
-            })
-        }
         findViewById<View>(R.id.row_rotation).setOnClickListener { rotateScreen() }
         findViewById<View>(R.id.row_clock_style).setOnClickListener { toggleClockStyle() }
         findViewById<View>(R.id.row_lyrics).setOnClickListener { toggleLyrics() }
@@ -1310,25 +1297,10 @@ class ClockActivity : AppCompatActivity() {
             showCountdownOverlay()
         }
 
-        // 控制中心：快捷入口
-        findViewById<View>(R.id.row_cc_calendar).setOnClickListener {
-            closeClockDrawer()
-            startActivity(Intent(this, CalendarActivity::class.java))
-        }
-        findViewById<View>(R.id.row_cc_playlist).setOnClickListener {
-            closeClockDrawer()
-            startActivity(Intent(this, PlayListActivity::class.java))
-        }
-        findViewById<View>(R.id.row_cc_assistant).setOnClickListener {
-            Toast.makeText(this, "生活助手将支持语音记事、新闻与电台，欢迎直接对小智说", Toast.LENGTH_SHORT).show()
-        }
+        // 控制中心底部：只留设置中心一个入口，避免顶部堆一堆历史操作
         findViewById<View>(R.id.row_cc_settings).setOnClickListener {
             closeClockDrawer()
             startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        findViewById<View>(R.id.row_cc_console).setOnClickListener {
-            closeClockDrawer()
-            startActivity(Intent(this, MainActivity::class.java))
         }
     }
 
@@ -1378,7 +1350,6 @@ class ClockActivity : AppCompatActivity() {
 
     private fun updateDrawerValues() {
         findViewById<TextView>(R.id.tv_clock_style_value).text = clockFaceStyle.label
-        findViewById<TextView>(R.id.tv_cc_clock_style).text = "${clockFaceStyle.label} ›"
         findViewById<TextView>(R.id.tv_lyrics_value).text =
             if (MeSettings.isEnabled(this, MeSettings.KEY_LYRICS)) "开" else "关"
         findViewById<TextView>(R.id.tv_cover_value).text =

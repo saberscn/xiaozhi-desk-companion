@@ -217,7 +217,7 @@
         <activity
             android:name=".CalendarActivity"
             android:exported="false"
-            android:label="表盘与日历" />
+            android:label="闹钟与日历" />
 
         <activity
             android:name=".MainActivity"

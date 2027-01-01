@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginLeft="4dp"
-            android:text="表盘与日历"
+            android:text="闹钟与日历"
             android:textColor="@color/text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />

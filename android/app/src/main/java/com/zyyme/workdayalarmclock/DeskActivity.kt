@@ -769,11 +769,54 @@ class DeskActivity : AppCompatActivity() {
                 lockScreenIfPermitted()
                 return true
             }
+
+            // 中间触发区向上滑也开控制中心，和时钟页手势保持一致
+            override fun onFling(
+                e1: MotionEvent?,
+                e2: MotionEvent,
+                velocityX: Float,
+                velocityY: Float
+            ): Boolean {
+                val start = e1 ?: return false
+                if (start.y - e2.y > 60f) {
+                    openDeskControlCenter()
+                    return true
+                }
+                return false
+            }
         })
         menuTrigger.setOnLongClickListener(longClickListener)
         menuTrigger.setOnTouchListener { _, event ->
             menuGestureDetector.onTouchEvent(event)
             false
+        }
+        // 底部提示条：大屏时钟唯一的可见入口，点一下或上滑都能开控制中心
+        val ccHandle = findViewById<TextView>(R.id.desk_cc_handle)
+        val handleFling = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent): Boolean = true
+
+            override fun onFling(
+                e1: MotionEvent?,
+                e2: MotionEvent,
+                velocityX: Float,
+                velocityY: Float
+            ): Boolean {
+                val start = e1 ?: return false
+                if (start.y - e2.y > 40f) {
+                    openDeskControlCenter()
+                    return true
+                }
+                return false
+            }
+        })
+        ccHandle.setOnClickListener { openDeskControlCenter() }
+        ccHandle.setOnTouchListener { view, event ->
+            if (handleFling.onTouchEvent(event)) {
+                true
+            } else {
+                if (event.actionMasked == MotionEvent.ACTION_UP) view.performClick()
+                true
+            }
         }
         setupDeskControlCenter()
     }
@@ -962,14 +1005,6 @@ class DeskActivity : AppCompatActivity() {
             closeDeskControlCenter()
             openCountdown()
         }
-        findViewById<View>(R.id.desk_cc_row_calendar).setOnClickListener {
-            closeDeskControlCenter()
-            startActivity(Intent(this, CalendarActivity::class.java))
-        }
-        findViewById<View>(R.id.desk_cc_row_playlist).setOnClickListener {
-            closeDeskControlCenter()
-            startActivity(Intent(this, PlayListActivity::class.java))
-        }
         findViewById<View>(R.id.desk_cc_row_layout).setOnClickListener {
             closeDeskControlCenter()
             showDeskMenu()
@@ -977,10 +1012,6 @@ class DeskActivity : AppCompatActivity() {
         findViewById<View>(R.id.desk_cc_row_settings).setOnClickListener {
             closeDeskControlCenter()
             startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        findViewById<View>(R.id.desk_cc_row_console).setOnClickListener {
-            closeDeskControlCenter()
-            startActivity(Intent(this, MainActivity::class.java))
         }
     }
 

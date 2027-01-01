@@ -97,7 +97,7 @@ cpuLoadPercent 是最近一秒的CPU占用百分比（0~100），cpuCores 是核
 
     /** 打开本机页面工具说明 */
     private const val UI_PAGE_DESCRIPTION = """打开本机 App 内的页面，用户说“打开设置/打开控制中心/回到时钟/看看日历/打开播放列表/打开应用列表/打开控制台/打开Web后台”等时使用。
-page 取值：clock 回到全屏时钟，control_center 打开底部控制中心，calendar 表盘与日历，settings 设置中心，console 设备控制台（状态与诊断），playlist 音乐播放列表，apps 应用列表，web Web后台。"""
+page 取值：clock 回到全屏时钟，control_center 打开底部控制中心，calendar 闹钟与日历，settings 设置中心，console 设备控制台（状态与诊断），playlist 音乐播放列表，apps 应用列表，web Web后台。"""
 
     /** App 设置读写工具说明 */
     private const val SETTING_DESCRIPTION = """读取或修改本机 App 的设置，用户想用语音改设置时使用（时钟样式、24小时制、屏幕常亮、暗色/亮色主题、歌词、唤醒阈值等）。

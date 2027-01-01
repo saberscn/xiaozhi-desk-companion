@@ -2983,7 +2983,7 @@ class MeService : Service() {
                 }
             }
             "calendar" -> {
-                label = "表盘与日历"
+                label = "闹钟与日历"
                 intent = Intent(this, CalendarActivity::class.java)
             }
             "settings" -> {

@@ -18,7 +18,7 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * 表盘与日历：月历（今日高亮、闹钟标记）、下一闹钟、倒计时状态、快速新建闹钟。
+ * 闹钟与日历：月历（今日高亮、闹钟标记）、下一闹钟、倒计时状态、快速新建闹钟。
  */
 class CalendarActivity : AppCompatActivity() {
 
