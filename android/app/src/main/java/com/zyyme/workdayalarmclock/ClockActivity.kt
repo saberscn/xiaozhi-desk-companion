@@ -977,6 +977,8 @@ class ClockActivity : AppCompatActivity() {
             rows.add(findViewById(R.id.row_reset_wallpaper))
             rows.add(findViewById(R.id.row_next_wallpaper))
             rows.add(findViewById(R.id.row_rotation))
+            rows.add(findViewById(R.id.row_cc_desk_mode))
+            rows.add(findViewById(R.id.row_cc_settings))
             rows.add(findViewById(R.id.row_return))
             return rows
         }

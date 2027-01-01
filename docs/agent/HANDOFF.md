@@ -1,5 +1,17 @@
 # HANDOFF
 
+## 本轮（2027-01-01 第二十三轮）摘要 — 飞利浦电视安装 + 遥控器焦点走查修复（D-033）
+- 设备：飞利浦智能显示器（TPV V560V2_CPDP1_0_5900，Android 9 / API 28 / 1920×1080 / armeabi-v7a），无线 ADB `192.168.1.58:5555`；非触摸，只用遥控器（MENU 开控制中心，方向键移焦点）。
+- 安装：`pm install -r` 成功（versionName 63.3，armeabi-v7a），启动进 `DeskActivity`（该机 1920×1080 横屏，首启被默认判定为大屏桌面），AndroidRuntime 无异常。
+- 用户反馈的 bug：控制中心里「切换为大屏桌面」「设置中心」两行遥控器选不中。
+- 根因：`ClockActivity.drawerRows`（D-pad 焦点顺序表，`moveDrawerFocus()` 只遍历它）漏了 D-032 新加的两行，XML 的 `focusable` 被自定义焦点逻辑盖掉。
+- 修复：`row_cc_desk_mode`、`row_cc_settings` 补进 `drawerRows`（位置与 XML 一致，在 `row_rotation` 与 `row_return` 之间）。
+- 实机走查（全部用 `adb shell input keyevent`，未触摸）：
+  - 表盘抽屉 22 步 DOWN 依次经过全部行，末尾两行可达；确认键进 `SettingsActivity`、切 `DeskActivity` 均正常。
+  - 大屏控制中心 3 行（切换表盘时钟 / 布局与样式 / 设置中心）均可达，「布局与样式」弹窗可用方向键。
+- 提示：该机启动默认是大屏桌面；想测表盘时钟用「切换为表盘时钟」，反向在表盘抽屉底部「切换为大屏桌面」。
+- 未完成：小智激活后的语音验证；Release 签名；“发 Release 让检查更新可用”；默认壁纸待用户供图；TV 上播放器遮罩/待播放列表的 D-pad 走查尚未逐项做。
+
 ## 本轮（2027-01-01 第二十二轮）摘要 — 两种时钟界面互切打通 + 设备控制台去掉常用操作（D-032）
 - 用户反馈：App 打开是大屏桌面；在「布局与样式」「设置中心」都找不到经典/卡片/翻页表盘样式；乱点后掉进早期表盘页又回不到大屏桌面；要求把逻辑捋通，并删掉设备控制台的「常用操作」。
 - 根因：`desk_clock` 决定两套并列界面（`true`=DeskActivity 四角桌面、`false`=ClockActivity 表盘时钟，表盘样式只属于后者），而两侧原本没有互切入口；平板首次启动还会被 `applyFirstLaunchModeDefaults()` 自动置 `desk_clock=true`。

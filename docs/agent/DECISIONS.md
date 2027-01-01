@@ -326,3 +326,17 @@
 - 验证（平板 DBY-W09 实装，`lastUpdateTime=2027-01-01 16:51:58`）：大屏控制中心出现「切换为表盘时钟」；点击后 `mResumedActivity=ClockActivity`、`desk_clock=false`；表盘抽屉底部出现「切换为大屏桌面」，点击后回到 `DeskActivity`、`desk_clock=true`；大屏「布局与样式」首项为「切换为表盘时钟（经典/卡片/翻页）」；`MainActivity` 正常启动无崩溃，页面已无「常用操作」。
 - 未做/说明：大屏桌面按设计不渲染表盘，因此只给“切到表盘时钟”的出口，不提供样式切换；`applyFirstLaunchModeDefaults()` 的机型/大屏自动默认保留（只影响首次启动，之后可用新入口自由切换）。
 - 影响文件：`android/app/src/main/res/layout/{view_desk_control_center,view_control_center,activity_main}.xml`、`android/app/src/main/res/xml/{settings_root,settings_screen_wake}.xml`、`DeskActivity.kt`、`ClockActivity.kt`、`MainActivity.kt`。
+
+## D-033 遥控器焦点走查：表盘抽屉底部两行无法选中（修复）+ 飞利浦电视实机验证
+- 日期：2027-01-01
+- 设备：飞利浦智能显示器（TPV V560V2_CPDP1_0_5900，Android 9 / API 28 / 1920×1080 / armeabi-v7a），无线 ADB `192.168.1.58:5555`；**非触摸屏，只能用遥控器**，MENU 键开控制中心，方向键移焦点。
+- 问题：控制中心里「切换为大屏桌面」「设置中心」两行无法选中，进不去二级动作/设置页，其余行正常。
+- 根因：`ClockActivity.drawerRows` 是抽屉的 D-pad 焦点顺序表（`moveDrawerFocus()` 只在这张表里前后移动），D-032 新增的 `row_cc_desk_mode`、`row_cc_settings` 没加进这张表，所以焦点永远走不到它们（XML 里 `focusable=true` 也没用，因为上下键被自定义焦点逻辑接管）。
+- 修复：`drawerRows` 在 `row_rotation` 与 `row_return` 之间补上 `row_cc_desk_mode`、`row_cc_settings`，与 XML 顺序一致。
+- 验证（实机 + `adb shell input keyevent`，未用触摸）：
+  - 表盘抽屉连按 DPAD_DOWN：`cc_toggle_xiaozhi → cc_toggle_keep → cc_toggle_night → cc_toggle_timer → btn_cc_prev → btn_cc_play → btn_cc_next → row_clock_style → (3 个表盘专属行) → row_lyrics → row_cover → row_24h → row_keep_screen → row_badge → row_wallpaper → row_reset_wallpaper → row_rotation → row_cc_desk_mode → row_cc_settings → row_return`，末尾停住不循环。
+  - 在 `row_cc_settings` 按确认键：进入 `SettingsActivity`，方向键可继续移动焦点；BACK 返回抽屉。
+  - 在 `row_cc_desk_mode` 按确认键：切到 `DeskActivity`，`desk_clock=true`。
+  - 大屏控制中心连按 DOWN：`desk_cc_row_clock_face → desk_cc_row_layout → desk_cc_row_settings` 均可达；「布局与样式」弹窗可打开且选项可用方向键；大屏控制中心 BACK 先收面板。
+- 说明：大屏控制中心里四个开关是**横向**排列，左右键切换、下键直接到下面的行，属正常 D-pad 行为；媒体按钮需从开关行向上。
+- 影响文件：`ClockActivity.kt`。
